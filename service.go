@@ -47,7 +47,7 @@ type bridge struct {
 	pending, pin, code           string
 	expires, until, blocked      time.Time
 	attempts                     int
-	paused                       bool
+	paused, stopping             bool
 	target                       *Target
 	lockID                       string
 	seen                         map[string]time.Time
@@ -204,6 +204,10 @@ func (b *bridge) handler(admin bool) http.Handler {
 		}
 		defer b.Unlock()
 		now := time.Now()
+		if b.stopping {
+			fail(w, 409, "轻送正在更新，请稍后再试")
+			return
+		}
 		if instant && len(b.upload) > 0 {
 			fail(w, 409, "文件传输中，请稍后再试")
 			return
@@ -336,15 +340,17 @@ func (b *bridge) receive(w http.ResponseWriter, r *http.Request, key string, pas
 	b.Lock()
 	allowed := b.canReceive(key) && b.once(r.Header.Get("X-Request-ID"))
 	locked, lockID := b.target, b.lockID
-	b.Unlock()
 	if !allowed {
+		b.Unlock()
 		fail(w, 403, "接收已暂停、请求重复或授权失效")
 		return
 	}
 	select {
 	case b.upload <- true:
+		b.Unlock()
 		defer func() { <-b.upload }()
 	default:
+		b.Unlock()
 		fail(w, 409, "正在接收其他文件")
 		return
 	}

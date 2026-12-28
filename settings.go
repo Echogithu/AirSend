@@ -20,7 +20,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-const version = "0.2.3-rc.1"
+const version = "0.3.0-beta.1"
 
 type preferences struct {
 	Computer string
@@ -201,7 +201,7 @@ func loginState() string {
 		return "off"
 	}
 	exe, err := os.Executable()
-	if err != nil || e != nil || !strings.HasPrefix(value, "\""+exe+"\" -quiet -home ") {
+	if err != nil || e != nil || value != "\""+exe+"\" -login" && !strings.HasPrefix(value, "\""+exe+"\" -quiet -home ") {
 		return "other"
 	}
 	return "on"

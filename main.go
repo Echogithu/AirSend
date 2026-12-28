@@ -119,7 +119,16 @@ func start() error {
 	quiet := flag.Bool("quiet", false, "不打开浏览器")
 	https := flag.Bool("https", false, "启用自签名 HTTPS，默认使用可信局域网 HTTP")
 	homeArg := flag.String("home", "", "仅在指定家庭 IPv4 网段接收")
+	maint := flag.String("maintenance", "", "安装器操作")
+	target := flag.String("target", "", "安装目标")
+	login := flag.Bool("login", false, "登录启动")
 	flag.Parse()
+	if *maint != "" {
+		os.Exit(maintenance(*maint, *target, *localPort))
+	}
+	if *login {
+		*quiet = true
+	}
 	var home *net.IPNet
 	if *homeArg != "" {
 		_, n, err := net.ParseCIDR(*homeArg)

@@ -39,6 +39,9 @@ func (b *bridge) adminStatus(valid bool, now time.Time) object {
 // 请求来源和格式由 handler 校验。仅在持有 bridge 锁时调用。
 func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInput, valid bool, now time.Time) {
 	switch cmd {
+	case "upgrade", "health":
+		b.maintain(w, cmd, input.Text)
+		return
 	case "status":
 		reply(w, 200, b.adminStatus(valid, now))
 		return
