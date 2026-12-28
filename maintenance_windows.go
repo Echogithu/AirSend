@@ -77,6 +77,11 @@ func (b *bridge) maintain(w http.ResponseWriter, cmd, target string) {
 		return
 	}
 	if cmd == "upgrade" {
+		// 安装器不了解自定义网段、HTTPS 或数据目录，不能用默认参数替用户重启。
+		if b.customLaunch {
+			fail(w, 409, "请自行退出并保留原启动参数")
+			return
+		}
 		if b.receiving != nil || len(b.upload) != 0 || b.pending != "" || b.exit == nil || b.stopping {
 			fail(w, 409, "请等传输或配对结束")
 			return

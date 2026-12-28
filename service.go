@@ -20,7 +20,7 @@ import (
 	"github.com/lxn/win"
 )
 
-//go:embed web/desk.html web/phone.html web/app.js web/theme.js web/style.css web/manifest.webmanifest web/icon.png
+//go:embed LICENSE web/desk.html web/phone.html web/app.js web/desktop.js web/attachments.js web/theme.js web/style.css web/manifest.webmanifest web/icon.png
 var pages embed.FS
 
 type object map[string]any
@@ -32,6 +32,10 @@ type commandInput struct {
 }
 
 type bridge struct {
+	customLaunch              bool
+	networkName               string
+	candidate                 string
+	networkState              string
 	prefs                     preferences
 	lastSeen                  map[string]time.Time
 	homeNetwork, pendingName  string
@@ -149,7 +153,20 @@ func (b *bridge) handler(admin bool) http.Handler {
 				if admin {
 					name = "/desk.html"
 				}
-			case "/app.js", "/theme.js", "/style.css", "/icon.png", "/manifest.webmanifest":
+			case "/LICENSE":
+				if !admin {
+					http.NotFound(w, r)
+					return
+				}
+				data, _ := pages.ReadFile("LICENSE")
+				w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+				w.Write(data)
+				return
+			case "/limits.js":
+				w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+				fmt.Fprintf(w, "const limits=Object.freeze({text:%d,image:%d,file:%d,paste:%d,originals:%d,files:%d})", textLimit, imageLimit, fileLimit, pasteCount, originalCount, fileCount)
+				return
+			case "/desktop.js", "/attachments.js", "/app.js", "/theme.js", "/style.css", "/icon.png", "/manifest.webmanifest":
 			default:
 				http.NotFound(w, r)
 				return
@@ -182,6 +199,14 @@ func (b *bridge) handler(admin bool) http.Handler {
 		raw, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 		if e != nil || json.Unmarshal(raw, &input) != nil {
 			fail(w, 400, "请求格式有误")
+			return
+		}
+		if admin && cmd == "diagnose" {
+			b.diagnose(w, r)
+			return
+		}
+		if admin && cmd == "update" {
+			checkUpdate(w)
 			return
 		}
 		if admin && cmd == "chooseFolder" {

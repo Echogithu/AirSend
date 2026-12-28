@@ -197,8 +197,6 @@ func openClip(owner win.HWND) bool {
 	return false
 }
 
-const textLimit = 128 << 10
-
 func validText(s string) bool {
 	return len(s) <= textLimit && utf8.ValidString(s) && strings.TrimSpace(s) != "" && !strings.ContainsRune(s, 0)
 }

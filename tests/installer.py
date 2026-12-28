@@ -61,7 +61,9 @@ try:
     install()
     verify()
     print("PASS install, duplicate launch, running upgrade, pairing, inbox and preferences")
+    original = app.read_bytes()
     install("/FAILHEALTH=1", success=False)
+    assert app.read_bytes() == original
     time.sleep(1)
     verify()
     print("PASS startup failure recovery")

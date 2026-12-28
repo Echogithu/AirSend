@@ -13,8 +13,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const fileLimit = 1 << 30
-
 type fileReceipt struct {
 	Name     string
 	Size, At int64

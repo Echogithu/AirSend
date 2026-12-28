@@ -58,14 +58,15 @@ func certificate(dir string, ip net.IP) (tls.Certificate, error) {
 	}
 	return tls.X509KeyPair(buf, buf)
 }
-func network(addr string, home *net.IPNet) (*net.IPNet, error) {
+func network(addr string, home *net.IPNet) (*net.IPNet, int) {
 	list, e := net.Interfaces()
 	if e != nil {
-		return nil, e
+		return nil, 0
 	}
 	var best uint32
 	windows.NewLazySystemDLL("iphlpapi.dll").NewProc("GetBestInterface").Call(0x01010101, uintptr(unsafe.Pointer(&best)))
 	var candidate *net.IPNet
+	var index int
 	for _, it := range list {
 		if it.Flags&net.FlagUp == 0 || strings.Contains(strings.ToLower(it.Name), "vethernet") && addr == "" {
 			continue
@@ -81,22 +82,20 @@ func network(addr string, home *net.IPNet) (*net.IPNet, error) {
 			}
 			if addr != "" {
 				if n.IP.String() == addr {
-					return n, nil
+					return n, it.Index
 				}
 				continue
 			}
 			if uint32(it.Index) == best {
-				return n, nil
+				return n, it.Index
 			}
 			if candidate == nil {
 				candidate = n
+				index = it.Index
 			}
 		}
 	}
-	if candidate == nil {
-		return nil, errors.New("未找到局域网，请接入家庭网络后重新打开")
-	}
-	return candidate, nil
+	return candidate, index
 }
 func server(handler http.Handler) *http.Server {
 	return &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 90 * time.Second, WriteTimeout: 95 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16384}
@@ -165,6 +164,7 @@ func start() error {
 	}
 	b := newBridge(*data, local, "", *https)
 	b.offline = true
+	b.customLaunch = *https || *homeArg != "" || (*localPort == 18766 && (*ip != "" || *port != 18765 || *data != defaultDataDir(os.Getenv("LOCALAPPDATA"))))
 	b.name, _ = os.Hostname()
 	b.allowLogin = *data == defaultDataDir(os.Getenv("LOCALAPPDATA")) && *ip == "" && *port == 18765 && *localPort == 18766
 	mobile := &mobileService{b: b, port: *port}
@@ -172,12 +172,13 @@ func start() error {
 	defer cancel()
 	done := make(chan struct{})
 	refreshLAN := func() {
-		lan, _ := network(*ip, home)
-		if lan != nil && home == nil {
-			// 网络改变时不把已授权的明文入口迁到别的网段。
-			home = &net.IPNet{IP: lan.IP.Mask(lan.Mask), Mask: lan.Mask}
+		lan, index := network(*ip, home)
+		if lan == nil || lan.IP.IsLoopback() {
+			mobile.inspect(lan, "", -1, "")
+			return
 		}
-		mobile.update(lan)
+		id, category, name := readProfile(index)
+		mobile.inspect(lan, id, category, name)
 	}
 	admin := b.handler(true)
 
@@ -185,6 +186,9 @@ func start() error {
 		w.Header().Set("X-VoiceDrop", "local")
 		admin.ServeHTTP(w, r)
 	}))
+	if *login && b.prefs.OpenAtLogin {
+		*quiet = false
+	}
 	return tray(dashboard, *quiet, b, func() {
 		refreshLAN()
 		go func() {
@@ -196,7 +200,7 @@ func start() error {
 		go func() {
 			defer close(done)
 			defer mobile.stop()
-			tick := time.NewTicker(3 * time.Second)
+			tick := time.NewTicker(time.Second)
 			defer tick.Stop()
 			for {
 				select {
@@ -248,8 +252,12 @@ func tray(url string, quiet bool, b *bridge, serve, stop func()) error {
 				if paused {
 					toggle = "恢复接收"
 				}
-				for i, v := range []string{"打开轻送", toggle, "收件夹", "显示二维码", "设置", "退出轻送"} {
-					user.NewProc("AppendMenuW").Call(uintptr(menu), 0, uintptr(i+1), uintptr(unsafe.Pointer(wide(v))))
+				for i, v := range []string{"打开轻送", "显示二维码", "打开收件夹", "", toggle, "", "设置", "检查更新", "退出轻送"} {
+					flags := uintptr(0)
+					if v == "" {
+						flags = 0x800
+					}
+					user.NewProc("AppendMenuW").Call(uintptr(menu), flags, uintptr(i+1), uintptr(unsafe.Pointer(wide(v))))
 				}
 				var p win.POINT
 				win.GetCursorPos(&p)
@@ -257,7 +265,7 @@ func tray(url string, quiet bool, b *bridge, serve, stop func()) error {
 				switch win.TrackPopupMenu(menu, 0x102, p.X, p.Y, 0, h, nil) {
 				case 1:
 					openLocal(url)
-				case 2:
+				case 5:
 					b.Lock()
 					b.togglePause()
 					b.Unlock()
@@ -268,11 +276,13 @@ func tray(url string, quiet bool, b *bridge, serve, stop func()) error {
 					if os.MkdirAll(folder, 0700) != nil || !openLocal(folder) {
 						warn("无法打开收件夹")
 					}
-				case 4:
+				case 2:
 					openLocal(url + "#pair")
-				case 5:
+				case 7:
 					openLocal(url + "#settings")
-				case 6:
+				case 8:
+					openLocal(url + "#update")
+				case 9:
 					win.PostQuitMessage(0)
 				}
 			}

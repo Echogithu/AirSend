@@ -21,8 +21,8 @@ def launch(*args):
             return proc
         except OSError:time.sleep(.12)
     raise RuntimeError('control not ready')
-def status(action='status'):
-    req=urllib.request.Request(base+'/api/'+action,b'{}',headers={'Origin':base,'X-VoiceDrop':'1'})
+def status(action='status',**fields):
+    req=urllib.request.Request(base+'/api/'+action,json.dumps(fields).encode(),headers={'Origin':base,'X-VoiceDrop':'1'})
     with client.open(req,timeout=2) as r:return json.load(r)
 def quit_app(proc):
     assert status('exit')['ok']
@@ -40,6 +40,21 @@ with socket.socket() as blocked:
     p=launch('-ip',str(lan.ip),'-home',str(lan.network))
     try:
         assert not status()['valid']
+        initial=status()
+        assert initial['networkState']=='confirm',initial['networkState']
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(channel='msedge',headless=True,args=['--no-proxy-server'])
+            gate=browser.new_page(viewport={'width':1080,'height':780})
+            gate.goto(base)
+            expect(gate.locator('#trustNetwork')).to_be_visible()
+            expect(gate.locator('#qr')).to_be_hidden()
+            expect(gate.locator('#pause')).to_be_disabled()
+            gate.screenshot(path=str(root/'network-gate.png'),mask=[gate.locator('#profileName')],mask_color='#86868b')
+            gate.click('#trustNetwork')
+            expect(gate.locator('#connectTitle')).to_contain_text('端口')
+            browser.close()
+        time.sleep(1.2)
+        assert status()['networkState']=='port'
         blocked.close()
         for i in range(15):
             time.sleep(.45)

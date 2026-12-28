@@ -65,8 +65,6 @@ func imageFormats(data []byte) ([]byte, []byte, error) {
 	return encoded.Bytes(), dib, nil
 }
 
-const imageLimit = 64 << 20
-
 // 在首张粘贴前核对完整长度表和说明文字。随后一次只读取、解码一张。
 func imagePlan(body io.Reader, total int64, textBytes, sizes string) (string, []int, error) {
 	invalid := errors.New("每次最多粘贴 10 张，每张转换后不超过 64 MB")
@@ -86,8 +84,8 @@ func imagePlan(body io.Reader, total int64, textBytes, sizes string) (string, []
 	if sizes == "" {
 		sizes = strconv.FormatInt(total, 10)
 	}
-	fields := strings.SplitN(sizes, ",", 11)
-	if len(fields) > 10 {
+	fields := strings.SplitN(sizes, ",", pasteCount+1)
+	if len(fields) > pasteCount {
 		return "", nil, invalid
 	}
 	lengths := make([]int, len(fields))

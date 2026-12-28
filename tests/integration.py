@@ -337,10 +337,11 @@ def check_batch_paste(m,page):
     m.click('#cancel')
     # 两次追加十张，每张约 7 MiB，覆盖旧的 64 MiB 批次上限。
     rng=np.random.default_rng(91)
-    blob=cv2.imencode('.png',rng.integers(0,256,(1536,1536,3),dtype=np.uint8))[1].tobytes()
-    assert len(blob)*10>64*1024*1024
+    blobs=[cv2.imencode('.png',rng.integers(0,256,(1536,1536+i,3),dtype=np.uint8))[1].tobytes() for i in range(10)]
+    total=sum(map(len,blobs))
+    assert total>64*1024*1024
     for i in (0,5):
-        m.set_input_files('#photos',[{'name':str(i+j)+'.png','mimeType':'image/png','buffer':blob} for j in range(5)])
+        m.set_input_files('#photos',[{'name':str(i+j)+'.png','mimeType':'image/png','buffer':blobs[i+j]} for j in range(5)])
         expect(m.locator('#upload')).to_be_enabled(timeout=20000)
     expect(m.locator('#strip button')).to_have_count(10)
     m.fill('#draft','十张图的说明')
@@ -349,7 +350,9 @@ def check_batch_paste(m,page):
     expect(page.locator('section img')).to_have_count(before+12)
     assert page.evaluate('received.slice(-11)')==['image']*10+['十张图的说明']
     assert not page.evaluate('enters')
-    print('PASS 10 real images + caption, %d PNG bytes, no Enter'%(10*len(blob)))
+    for i in range(10):
+        expect(page.locator('section img').nth(before+2+i)).to_have_js_property('naturalWidth',1536+i)
+    print('PASS 10 real images in order + caption, %d PNG bytes, no Enter'%total)
     expect(m.locator('#cancel')).to_have_accessible_name('完成')
     m.click('#cancel')
     m.fill('#draft',draft)
@@ -533,7 +536,7 @@ def check(pw,headless_only=False):
         expect(m.locator('#msg')).to_contain_text('已请求粘贴')
         assert content(h)=='修改后的 Voice 123\r\n第二行 🌿末尾',(len(content(h)),content(h).count('末尾'),w.GetForegroundWindow()==h,m.inner_text('#msg'),m.input_value('#draft'))
         expected=content(h)
-        for i in range(5):
+        for i in range(100):
             line=f'【追加 {i}】'
             m.fill('#draft',line)
             focus(h)
@@ -543,7 +546,7 @@ def check(pw,headless_only=False):
             expect(m.locator('#msg')).to_contain_text('已请求粘贴')
             expected+=line
             assert content(h)==expected,(i,len(content(h)),len(expected),w.GetForegroundWindow()==h)
-        print('PASS phone → lock / switched window / multiline / undo / follow → native edit + 5 appends')
+        print('PASS phone → lock / switched window / multiline / undo / follow → native edit + 100 appends')
     finally:close(h)
     edge=pw.chromium.launch(channel='msedge',headless=False,args=['--window-size=720,480','--window-position=50,50'])
     try:

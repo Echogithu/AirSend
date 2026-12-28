@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/theme.js"></script><script src="/app.js" defer></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/theme.js"></script><script src="/limits.js" defer></script><script src="/desktop.js" defer></script><script src="/app.js" defer></script></head>
 <body id="desk">
 <header><div class="bar">
 <div class="brand"><img width="26" height="26" alt="" src="/icon.png?voice-center">轻送<small>AirSend</small></div>
@@ -26,6 +26,11 @@
       <h2 id="connectTitle">用手机扫码</h2>
     </div>
     <p class="network" id="network">手机和电脑需连接同一个网络</p>
+    <div id="permission" hidden>
+      <strong id="profileName"></strong>
+      <button id="trustNetwork" class="primary">允许在此网络接收</button>
+    </div>
+    <button id="offlineHelp" class="plain" hidden>连接诊断</button>
     <div id="qrBox" hidden>
       <img id="qr" alt="手机配对二维码" width="212" height="212" hidden>
       <div class="code"><span>配对码</span><b id="code"></b><span>每 5 分钟更新</span></div>
@@ -85,7 +90,18 @@
     <button id="saveSettings" class="primary">保存设置</button>
   </form>
   <div class="row preference"><div class="meta"><strong>登录时启动</strong><span id="loginHint"></span></div><button class="compact" id="login"></button></div>
+  <div class="row" id="launchOption" hidden>登录后打开管理页<button class="compact" role="switch" aria-label="登录后打开管理页" id="openAtLogin"></button></div>
+  <div class="settingsLinks">
+    <button id="pairedDevices" class="plain">已配对设备</button>
+    <button id="diagnose" class="plain">连接诊断</button>
+    <button id="update" class="plain">检查更新</button>
+  </div>
   <div class="row bottom"><span id="version" class="small"></span><button class="plain danger" id="revoke">取消所有配对</button></div>
+  <nav class="resources" aria-label="关于轻送">
+    <a href="https://github.com/Echogithu/AirSend" target="_blank" rel="noreferrer">GitHub</a>
+    <a href="https://github.com/Echogithu/AirSend/issues/new/choose" target="_blank" rel="noreferrer">反馈问题</a>
+    <a href="/LICENSE" target="_blank" rel="noreferrer">开源许可</a>
+  </nav>
   <p id="settingMessage" class="note" role="status"></p>
 </dialog>
 <dialog id="devicePanel" class="sheet" aria-labelledby="deviceTitle">
@@ -94,5 +110,13 @@
   <p class="small" id="expires"></p><button class="primary">保存名称</button></form>
   <button class="plain danger" id="removeDevice">解除这台设备的配对</button>
   <p id="deviceMessage" class="note" role="status"></p>
+</dialog>
+<dialog id="support" class="sheet" aria-labelledby="supportTitle">
+  <div class="row"><h2 id="supportTitle" autofocus tabindex="-1">连接诊断</h2><form method="dialog"><button class="round" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
+  <p id="supportNote" role="status"></p>
+  <dl id="report" hidden></dl>
+  <p class="small" id="manualHelp" hidden>手机和电脑要连同一个网络。仍打不开时，检查 Windows 防火墙是否允许轻送通过专用网络，以及路由器是否隔离了设备。</p>
+  <button class="primary" id="alternate" hidden>用备用二维码连接</button>
+  <a id="release" href="https://github.com/Echogithu/AirSend/releases/latest" target="_blank" rel="noreferrer" hidden>前往 GitHub 下载</a>
 </dialog>
 </body></html>

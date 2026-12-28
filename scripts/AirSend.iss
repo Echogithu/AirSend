@@ -146,7 +146,7 @@ begin
   if Step <> usUninstall then Exit;
   Prefix := '"' + AppPath + '" ';
   if RegQueryStringValue(HKCU, '{#RunKey}', 'AirSend', Value) and
-    ((Value = Prefix + '-login') or (Pos(Prefix + '-quiet -home ', Value) = 1)) then
+    ((Value = Prefix + '-login') or (Value = Prefix + '-login -https') or (Pos(Prefix + '-quiet -home ', Value) = 1)) then
     RegDeleteValue(HKCU, '{#RunKey}', 'AirSend');
   Link := ExpandConstant('{userstartup}\轻送 AirSend.lnk');
   if FileExists(Link) then begin

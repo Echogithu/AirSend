@@ -3,10 +3,12 @@ package main
 import (
 	"crypto/sha256"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"strings"
+	"syscall"
 )
 
 // 一个监视循环负责手机监听器的生命周期。控制台和配对数据不随网卡重建。
@@ -72,7 +74,12 @@ func (m *mobileService) update(lan *net.IPNet) {
 	}
 	if err != nil {
 		b.Lock()
-		b.notice = "手机端暂时无法监听，请检查端口或证书，正在重试"
+		b.networkState = "failed"
+		b.notice = "手机连接服务启动失败，正在重试。请检查端口或证书。"
+		if errors.Is(err, syscall.Errno(10048)) || errors.Is(err, syscall.Errno(10013)) {
+			b.networkState = "port"
+			b.notice = "接收端口被占用或受限。请关闭其他接收程序，轻送会自动重试。"
+		}
 		b.Unlock()
 		return
 	}
@@ -123,4 +130,41 @@ func validLabel(s string) bool {
 		}
 	}
 	return true
+}
+
+// 仅在管理页确认过的专用网络上开放端口。回环用于本机测试。
+func (m *mobileService) inspect(lan *net.IPNet, id string, category int32, name string) {
+	b := m.b
+	state, description, candidate := "ready", "", ""
+	b.Lock()
+	previous := b.prefs.TrustedNetwork
+	b.Unlock()
+	switch {
+	case lan == nil:
+		state, description = "offline", "未连到可用的局域网。请检查电脑网络和启动时指定的家庭网段。"
+	case lan.IP.IsLoopback():
+	case id == "":
+		state, description = "unknown", "无法识别当前网络。请检查 Windows 网络连接，轻送会自动重试。"
+	case category != 1:
+		state, description = "public", "仅在专用网络接收。请连回家庭网络，勿在公共 Wi-Fi 上启用。"
+	default:
+		key := digest(id + "|" + lan.IP.Mask(lan.Mask).String() + "/" + lan.Mask.String())
+		if previous != key {
+			state, description, candidate = "confirm", "仅在自己的家庭网络中允许。", key
+			if !b.auth.Secure {
+				description += "连接未加密。"
+			}
+		}
+	}
+	if state != "ready" {
+		m.update(nil)
+		b.Lock()
+		b.candidate, b.networkState, b.notice, b.networkName = candidate, state, description, name
+		b.Unlock()
+		return
+	}
+	b.Lock()
+	b.candidate, b.networkState, b.networkName = "", "ready", name
+	b.Unlock()
+	m.update(lan)
 }

@@ -18,6 +18,7 @@ func (b *bridge) adminStatus(valid bool, now time.Time) object {
 	devices := b.devicesView(now)
 	status := object{
 		"version": version, "valid": valid && !b.offline, "paused": b.paused,
+		"networkName": b.networkName, "networkState": b.networkState, "candidate": b.candidate,
 		"name": b.displayName(), "target": b.target, "notice": b.notice,
 		"url": b.phoneURL, "alias": b.alias, "fingerprint": b.fingerprint,
 		"code": b.code, "pending": b.pin, "pendingName": b.pendingName,
@@ -42,6 +43,18 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 	case "upgrade", "health":
 		b.maintain(w, cmd, input.Text)
 		return
+	case "trustNetwork":
+		if b.candidate == "" || input.ID != b.candidate {
+			fail(w, 409, "网络已改变，请重新确认")
+			return
+		}
+		p := b.prefs
+		p.TrustedNetwork = b.candidate
+		if err := b.updateSettings(p); err != nil {
+			fail(w, 409, err.Error())
+			return
+		}
+		b.candidate = ""
 	case "status":
 		reply(w, 200, b.adminStatus(valid, now))
 		return
@@ -120,7 +133,7 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 			login = loginState()
 		}
 		reply(w, 200, object{
-			"computer": b.prefs.Computer, "defaultName": b.name,
+			"supportsLoginPage": login == "on", "openAtLogin": b.prefs.OpenAtLogin, "computer": b.prefs.Computer, "defaultName": b.name,
 			"folder": b.prefs.Folder, "inbox": b.inbox(),
 			"login": login, "network": b.homeNetwork,
 			"version": version, "settingsError": b.settingsError,
@@ -129,6 +142,13 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 	case "configure":
 		if e := b.configure(input.Text, input.Folder); e != nil {
 			fail(w, 400, e.Error())
+			return
+		}
+	case "openAtLogin":
+		p := b.prefs
+		p.OpenAtLogin = input.Enable
+		if e := b.updateSettings(p); e != nil {
+			fail(w, 409, e.Error())
 			return
 		}
 	case "login":

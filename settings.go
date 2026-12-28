@@ -23,9 +23,11 @@ import (
 const version = "0.3.0-beta.1"
 
 type preferences struct {
-	Computer string
-	Folder   string
-	Labels   map[string]string
+	OpenAtLogin    bool
+	TrustedNetwork string
+	Computer       string
+	Folder         string
+	Labels         map[string]string
 }
 
 func (b *bridge) loadPreferences() {
@@ -201,7 +203,13 @@ func loginState() string {
 		return "off"
 	}
 	exe, err := os.Executable()
-	if err != nil || e != nil || value != "\""+exe+"\" -login" && !strings.HasPrefix(value, "\""+exe+"\" -quiet -home ") {
+	if err != nil || e != nil {
+		return "other"
+	}
+	if strings.HasPrefix(value, "\""+exe+"\" -quiet -home ") {
+		return "legacy"
+	}
+	if value != "\""+exe+"\" -login" && value != "\""+exe+"\" -login -https" {
 		return "other"
 	}
 	return "on"
@@ -211,10 +219,10 @@ func (b *bridge) changeLogin(enable bool) error {
 		return errors.New("自定义启动参数下请自行管理登录启动")
 	}
 	state := loginState()
-	if state != "off" && state != "on" {
+	if state != "off" && state != "on" && state != "legacy" {
 		return errors.New("请在 Windows 启动应用中管理已有启动项")
 	}
-	if enable == (state == "on") {
+	if enable == (state == "on" || state == "legacy") {
 		return nil
 	}
 	if enable && (b.homeNetwork == "" || b.offline) {
@@ -232,7 +240,7 @@ func (b *bridge) changeLogin(enable bool) error {
 		if err != nil {
 			return errors.New("找不到当前程序")
 		}
-		command := "\"" + exe + "\" -quiet -home " + b.homeNetwork
+		command := "\"" + exe + "\" -login"
 		if b.auth.Secure {
 			command += " -https"
 		}
