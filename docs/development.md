@@ -10,17 +10,32 @@ go mod verify
 ./build.ps1 -Package
 ```
 
-候选版 0.2.3-rc.1 使用 Go 1.27.5 验证。若本机默认 Go 较旧，可在当前 PowerShell 会话中设置 `$env:GOTOOLCHAIN = "go1.27.5"` 再执行上述命令。第一次构建需要下载 Go 依赖。网页直接编入程序，无需 Node.js。省略 `-Package` 时只构建程序。
+内测版 0.3.0-beta.1 使用 Go 1.27.5 验证。若本机默认 Go 较旧，可在当前 PowerShell 会话中设置 `$env:GOTOOLCHAIN = "go1.27.5"` 再执行上述命令。第一次构建需要下载 Go 依赖。网页直接编入程序，无需 Node.js。省略 `-Package` 时只构建程序。
 
 | 输出 | 用途 |
 | --- | --- |
 | `dist/轻送 AirSend.exe` | 本地运行。若上一次构建仍在运行，请先从托盘退出。 |
-| `dist/AirSend-Windows-x64.zip` | 分发给用户。包含程序、`先看这里.txt`、`LICENSE` 和 `THIRD-PARTY.txt`。 |
+| `dist/AirSend-Portable.zip` | 分发给用户。包含程序、`先看这里.txt`、`LICENSE` 和 `THIRD-PARTY.txt`。 |
+
+## 安装包
+
+安装器使用 Inno Setup。以下命令下载固定版本，核对 SHA-256 和 Windows 签名后使用便携编译器。首次运行需要网络。在 Windows PowerShell 或 PowerShell 7 中执行。
+
+```powershell
+./scripts/get-inno.ps1
+./build.ps1 -Installer -ISCC .checks/inno7/ISCC.exe
+./build.ps1 -Installer -Sandbox -ISCC .checks/inno7/ISCC.exe -OutputDir .checks/setup
+python -B tests/installer.py .checks/setup
+```
+
+分发文件为 AirSend-Setup.exe、AirSend-Portable.zip、SHA256SUMS.txt。测试构建禁用系统快捷方式、启动注册和卸载项写入，使用独立的 19885、19886 回环端口。不要分发测试安装包。
+
+工作流检查主分支、拉取请求和版本标签，也可手动运行。只有推送与源码版本一致的 v 开头标签，才会在检查通过后生成 Release 草稿。发布前由维护者人工复核签名状态、校验值和内测结果。
 
 ## 代码位置
 
 - 根目录的 Go 文件负责托盘、局域网服务、配对、剪贴板和粘贴。`service.go` 处理请求校验和手机操作，`admin.go` 处理本机管理命令，`transfer.go` 负责流式收件。
-- `web/` 包含电脑管理页、手机发送页和共用样式。新增静态文件时检查 `service.go` 中的嵌入清单和路由。
+- `web/` 中 desktop.js 管理电脑界面，attachments.js 管理附件，app.js 管理连接、输入和操作。传输上限来自 limits.go。新增静态文件时检查 `service.go` 中的嵌入清单和路由。
 - 图标源文件是 `icons/AirSend.svg`。需要更新时，安装下方测试依赖后运行 `python -B scripts/make_icon.py`，核对 `icons/AirSend.ico` 与 `web/icon.png` 后重新构建。
 - `tests/` 包含 Windows 和浏览器集成测试。`docs/先看这里.txt` 是随包分发的离线指南。
 
@@ -67,6 +82,8 @@ python -B tests/mobile_test.py
 2. 更新 Go 或第三方依赖后，按实际使用的版本核对 `THIRD-PARTY.txt` 中的版权和许可全文。
 3. 用受支持的 Go 工具链构建 ZIP。记录 `go version` 和 ZIP 校验值，再将压缩包解压到独立目录。设置 `AIRSEND_TEST_EXE` 指向解压后的程序，执行上面的浏览器回归。测试会检查运行版本与更新日志是否一致。
 
-核对 `git status --short --untracked-files=all`。测试目录 `.checks/` 可能包含截图、临时授权和证书。它和 `dist/` 都不进入源码仓库。请只分发脚本生成的 ZIP。程序没有数字签名。
+核对 `git status --short --untracked-files=all`。测试目录 `.checks/` 可能包含截图、临时授权和证书。它和 `dist/` 都不进入源码仓库。请只分发上方列出的三个发行文件。程序没有数字签名。
 
 已有设备沿用原数据目录、浏览器 Cookie 和通信请求头。修改这些标识前先验证旧设备能否继续连接。
+
+如需重录 README 示例，在测试环境另装 Pillow，运行 python -B tests/demo.py。它会更新 docs/media 中的示例图和动图，使用模拟应用名保护桌面隐私，并手动触发一次公开版本查询。提交前逐张检查，确保没有真实设备名或配对信息。
