@@ -1,0 +1,34 @@
+# 构建、打包、测试
+/dist/
+/.checks/
+*.exe
+*.syso
+*.zip
+*.tmp
+__pycache__/
+*.py[cod]
+.venv/
+
+# 本地配置、授权、证书和接收文件
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+devices.json
+devices.json.new
+Inbox/
+*.lnk
+*.log
+
+# 编辑器和系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+/settings.json
+/settings.json.new
+*.part

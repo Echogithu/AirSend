@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/theme.js"></script><script src="/app.js" defer></script><link rel="manifest" href="/manifest.webmanifest?voice-center"></head>
+<body id="phone">
+<header><div class="bar">
+<div class="brand"><img width="26" height="26" alt="" src="/icon.png?voice-center">轻送<small>AirSend</small></div>
+<span class="status" id="state" role="status">连接中</span>
+<div class="appearance">
+  <button class="plain" id="theme" aria-label="外观" aria-controls="themeMenu" aria-expanded="false" aria-haspopup="menu"></button>
+  <div id="themeMenu" role="menu" aria-label="外观" hidden></div>
+</div>
+<button id="historyBtn" class="plain iconBtn" aria-label="最近发送的文字" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6M12 7v5l3 2"/></svg></button>
+<button id="info" class="plain" aria-label="使用帮助" aria-haspopup="dialog"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7.5v.1" stroke-width="2"/></svg></button>
+</div></header>
+<main>
+<div id="reconnect" class="sheet row" hidden><span id="networkHint" role="status"></span><button class="compact" id="retryConnection">重试</button></div>
+<section id="pair" class="sheet" hidden>
+  <svg class="i-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2.5"/><path d="M12 18v3m-5 0h10"/></svg>
+  <h1 id="pairTitle">输入配对码</h1>
+  <p class="network" id="phoneNetwork">请先让手机和电脑连到同一个网络</p>
+  <p id="hint"></p>
+  <form id="codeBox">
+    <input id="digits" inputmode="numeric" pattern="[0-9]{8}" autocomplete="one-time-code" required aria-label="8 位配对码" aria-describedby="hint" placeholder="0000 0000">
+    <button class="primary" disabled>连接电脑 <svg class="i-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" stroke-width="2"/></svg></button>
+  </form>
+  <b id="check" role="status"></b>
+  <p id="lanWarning" class="small" hidden>连接未加密，请只在可信网络使用</p>
+</section>
+<div id="work" hidden>
+  <section class="sheet compose" aria-label="发送到电脑">
+    <div class="target row">
+      <svg class="i-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2.5"/><path d="M12 18v3m-5 0h10"/></svg>
+      <div class="meta"><strong id="current">电脑</strong><span id="device"><span id="host"></span></span></div>
+      <button id="lock" class="round" aria-label="锁定窗口" title="锁定窗口"><svg class="i-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><svg class="i-unlock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg></button>
+    </div>
+    <div id="gallery" hidden>
+      <span id="batchTitle" class="sr" role="status"></span>
+      <div id="strip" role="group" aria-label="图片粘贴顺序"></div>
+      <div id="order" class="row">
+        <button id="earlier" class="plain iconBtn" aria-label="前移" title="前移"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <button id="later" class="plain iconBtn" aria-label="后移" title="后移"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        <button id="zoom" class="plain iconBtn" aria-label="放大" title="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M8 10.5h5M10.5 8v5"/></svg></button>
+        <button id="removePhoto" class="plain iconBtn" aria-label="移除这张" title="移除这张"><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      </div>
+    </div>
+    <div id="readyFile" hidden>
+      <img id="preview" alt="待粘贴的图片" hidden>
+      <svg class="i-doc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2ZM13 2v6h6M8 12h8m-8 4h5"/></svg>
+      <div id="fileMeta" class="meta">
+        <span id="filename"></span>
+        <button id="upload" class="plain"><svg class="i-save" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v3q0 3 3 3h12q3 0 3-3v-3"/></svg><span data-label>保存到电脑</span></button>
+      </div>
+      <button class="round" id="cancel" aria-label="移除" title="移除"><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg><svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+      <button class="plain" id="clearPhotos" hidden>清空</button>
+    </div>
+    <div id="queue" hidden></div>
+    <p id="selectionHint" class="small" hidden></p>
+    <div id="progressBox" hidden>
+      <div class="row"><span class="meta" id="progressText" role="status"></span><button class="compact" id="stopUpload">取消</button></div>
+      <progress id="progress" max="1" value="0" aria-label="传送进度"></progress>
+    </div>
+    <textarea id="draft" aria-label="要发到电脑的文字" placeholder="请输入" spellcheck="true"></textarea>
+    <div id="attach" class="row">
+      <button id="image" class="plain"><svg class="i-photo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/><path d="m3 18 4-4 3 3 6-7 6 7"/></svg>照片</button>
+      <button id="file" class="plain"><svg class="i-folder" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>文件</button>
+      <button id="undo" class="plain" hidden><svg class="i-undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg>找回文字</button>
+      <span id="length" class="small">0 字</span>
+    </div>
+    <input id="photos" multiple type="file" accept="image/*" hidden>
+    <input id="files" multiple type="file" hidden>
+    <button id="acceptMode" class="notice" hidden>粘贴窗口已变，点此确认</button>
+    <button id="ack" class="notice" hidden>上次可能已送达，查看电脑后点此继续</button>
+    <div id="fileActions" class="actions" hidden>
+      <button id="pasteImage"><span data-label>粘贴图片</span></button>
+      <button id="pasteBoth" class="primary" hidden>粘贴图片和文字</button>
+    </div>
+    <div id="saveFile"></div>
+    <div id="textActions" class="actions">
+      <button id="copy"><svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="14" rx="2.5"/><path d="M5 16H4a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h9q2 0 2 2v1"/></svg>复制到电脑</button>
+      <button id="send" class="primary">直接粘贴</button>
+    </div>
+  </section>
+</div>
+<div class="note" role="status" id="msg"></div>
+</main>
+<dialog class="sheet" id="viewer" aria-label="查看照片"><form method="dialog"><button class="round" aria-label="关闭照片预览" title="关闭" autofocus><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><img id="fullPhoto" alt="照片预览"></dialog>
+<dialog id="historyPanel" class="sheet" aria-labelledby="historyTitle">
+  <div class="row"><h2 id="historyTitle" tabindex="-1" autofocus>最近发送</h2><form method="dialog"><button class="round" aria-label="关闭最近发送" title="关闭"><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
+  <p class="small">仅本页保留 5 段，轻点放回输入框。</p>
+  <div id="recentText"></div>
+  <button class="plain danger" id="forget">清空记录</button>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle" class="sheet">
+  <div class="row"><h2 id="helpTitle" tabindex="-1" autofocus>使用轻送</h2><form method="dialog"><button class="round" aria-label="关闭帮助" title="关闭"><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div>
+  <h3>把文字粘贴到电脑</h3>
+  <p>先点电脑输入框，再用手机打字或听写，点「直接粘贴」。点锁图标可固定窗口。</p>
+  <h3>只想复制</h3>
+  <p>点「复制到电脑」会替换电脑上刚复制的内容。之后在电脑上按 Ctrl + V 粘贴。</p>
+  <h3>发照片或文件</h3>
+  <p>点「照片」多选，或复制图片后长按输入框粘贴。一次可贴 10 张，保存原图最多 20 张，每张 64&nbsp;MB。文件最多 10 个，每个 1&nbsp;GB。</p>
+  <h3>下次怎么打开？</h3>
+  <p>收藏本页或添加到主屏幕。需要重新扫码时，在电脑点「添加设备」。</p>
+  <p class="small">别往密码框、付款窗口或终端粘贴。连接未加密时，请勿发送敏感内容。</p>
+</dialog>
+</body></html>
