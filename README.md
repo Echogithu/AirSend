@@ -1,7 +1,7 @@
 <p align="center"><img src="web/icon.png" alt="" width="64" height="64"></p>
 <h1 align="center">轻送 AirSend</h1>
-<p align="center"><strong>用手机给 Windows 电脑打字、传照片和文件。</strong></p>
-<p align="center">手机扫码配对，用浏览器就行，不用装 App。</p>
+<p align="center"><strong>手机说话，电脑打字。也能传照片和文件。</strong></p>
+<p align="center">手机扫码，用浏览器就能把文字贴到 Windows 当前输入框。无需安装手机 App。</p>
 
 - **语音输入**　用手机键盘听写，核对后点「直接粘贴」，文字就会出现在电脑的聊天框里。
 - **图文粘贴**　在手机上选截图、写说明，一起贴到电脑上的文档或聊天框里。
@@ -13,9 +13,9 @@
 
 ## 开始试用
 
-内测期间，请向维护者获取以下任一版本。
+内测期间请向维护者获取程序。公开后请认准 [Echogithu/AirSend 的版本页](https://github.com/Echogithu/AirSend/releases)，在对应版本的 **Assets** 中选一个文件。手机无需搜索同名 App。
 
-- **便携版**　解压 `AirSend-Portable.zip`，双击 `轻送 AirSend.exe`，无需安装。
+- **便携版（推荐试用）**　解压 `AirSend-Portable.zip`，双击 `轻送 AirSend.exe`，无需安装。
 - **安装版**　双击 `AirSend-Setup.exe`，可选择创建桌面图标、登录时自动启动。
 
 > 默认连接未加密。请只在可信的家庭网络使用，避开公共 Wi-Fi，不要传密码、证件或私密文件。
@@ -30,18 +30,22 @@
 
 ## 选哪个按钮？
 
+<p align="center"><img src="docs/media/paste-preview.gif" alt="在手机核对听写结果，点直接粘贴，文字出现在电脑输入框" width="780"></p>
+
+操作示意。左侧是轻送手机网页，右侧是电脑输入框。听写和电脑粘贴为模拟演示。
+
 - **直接粘贴**　先点电脑上要输入的位置，在手机上打字或听写。核对应用名后点「直接粘贴」。轻送不会替你按回车。
 - **复制到电脑**　想稍后再贴？长按手机输入框，粘贴文字、链接或单张图片，再点「复制到电脑」。这会替换电脑剪贴板的内容，之后按 **Ctrl + V** 粘贴。
 - **照片**　选图后可以粘贴图片、连同说明一起粘贴，或保存原图。电脑上的应用需支持粘贴图片。
 - **文件**　选好文件，点「保存文件到电脑」。在电脑点「查看收到的文件」就能找到。
 
+<details>
+<summary>查看更多截图和文件传输演示</summary>
+
 <p align="center">
   <img src="docs/media/phone.png" width="38%" alt="手机输入文字，确认要粘贴到记事本">
   <img src="docs/media/send.gif" width="38%" alt="在手机上选择文件，移除一个，再把其余文件保存到电脑">
 </p>
-
-<details>
-<summary>查看电脑端界面</summary>
 
 <p align="center"><img src="docs/media/desktop.png" alt="电脑上查看已配对的手机和最近收到的文件" width="820"></p>
 
@@ -65,8 +69,8 @@
 
 ## 版本与开发
 
-- **获取程序**　公开发布后可从 [GitHub Releases](https://github.com/Echogithu/AirSend/releases) 下载。**Code → Download ZIP** 只含源码。[自行构建和测试](docs/development.md)
-- **核对来源**　程序尚未签名。可在 PowerShell 运行 `Get-FileHash .\AirSend-Setup.exe`，与随包的 `SHA256SUMS.txt` 核对。请勿关闭系统防护。
+- **参与开发**　**Code → Download ZIP** 只含源码。[构建和测试](docs/development.md) · [贡献指南](CONTRIBUTING.md)
+- **核对来源**　程序尚未签名。在下载目录打开 PowerShell，运行 `Get-FileHash .\AirSend-Portable.zip` 或 `Get-FileHash .\AirSend-Setup.exe`，与同版 `SHA256SUMS.txt` 中对应文件的值核对。不一致请勿运行。请勿关闭系统防护。
 - **后续计划**　v0.3 正在内测。v0.5 计划支持电脑发回手机，v1.0 探索 Windows、Mac 和手机之间互传。[试用清单](docs/beta.md)
 
 反馈问题时，请说明版本、手机系统和浏览器、目标应用、操作步骤和实际结果。截图请遮住二维码、配对码、地址和私人内容。[安全与数据说明](SECURITY.md)

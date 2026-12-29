@@ -1,5 +1,7 @@
 # 轻送 AirSend 使用指南
 
+[English](usage.en.md) · [安全与数据说明](../SECURITY.md)
+
 ## 第一次使用
 
 1. 双击安装包 AirSend-Setup.exe，或解压便携包再打开「轻送 AirSend.exe」。接收端驻留系统托盘。关闭管理网页不会退出轻送。再次双击程序或点托盘图标可找回管理页，默认地址为 http://127.0.0.1:18766/ 。

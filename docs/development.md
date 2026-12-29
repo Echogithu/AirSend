@@ -77,7 +77,17 @@ python -B tests/beta2.py
 - **局域网**　在可信家庭网络中运行 `tests/daily_lan_test.py`，传入本机 IPv4 地址和前缀长度。该测试使用 19781、19782 端口，检查二维码、网络恢复和批量传输。
 - **手机实测**　用手机相机扫码，在记事本试一次听写和粘贴。再试一次锁定后切换窗口、图文混合粘贴和保存原图。浏览器模拟无法验证手机输入法和系统相机。
 
+## 长时间运行和输入演示
+
+在上述虚拟环境中，设置 `AIRSEND_TEST_EXE` 指向待验收的程序。以下脚本使用独立的回环端口和数据，不可同时运行。
+
+- `python -B tests/soak.py --seconds 120` 每 5 秒左右检查手机连接状态和 Windows 接收进程的工作集，每分钟传一个示例文件并核对内容及数量。日志在本次测试目录的 `soak.jsonl`。专用测试机上用 `--seconds 86400` 运行一天，保持唤醒并检查日志里的采样间隔。回环测试不能代表手机切后台和 Wi-Fi 漫游。
+- 安装 Pillow 后，`python -B tests/paste_demo.py` 用真实手机网页和示例文字生成 `.checks/paste-preview.gif`。脚本模拟目标应用和粘贴响应，画面标明模拟。检查每一帧后才能用于 README。
+- 仅在独立 Windows 测试桌面使用 `python -B tests/paste_demo.py --desktop`。它会激活测试专用的 Edge 输入框、锁定该窗口并通过接收端粘贴，要求收到一次真实粘贴事件且内容完全一致，输出 `.checks/paste-windows.gif`。两种模式都没有调用手机麦克风。
+
 ## 发布前
+
+参阅[试用清单与 GitHub 发布步骤](beta.md)和[版本说明草稿](release.md)。
 
 1. 核对 `settings.go` 中的版本号和 [更新日志](../CHANGELOG.md) 的最新版本。日志按用户能感知的变化编写，保留在源码仓库，打包脚本会校验 ZIP 内的文件并输出整个 ZIP 的 SHA-256。
 2. 更新 Go 或第三方依赖后，按实际使用的版本核对 `THIRD-PARTY.txt` 中的版权和许可全文。
