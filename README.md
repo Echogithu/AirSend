@@ -13,7 +13,7 @@
 
 ## 开始试用
 
-内测期间请向维护者获取程序。公开后请认准 [Echogithu/AirSend 的版本页](https://github.com/Echogithu/AirSend/releases)，在对应版本的 **Assets** 中选一个文件。手机无需搜索同名 App。
+前往 [GitHub Releases](https://github.com/Echogithu/AirSend/releases) 下载最新 Windows 版本。
 
 - **便携版（推荐试用）**　解压 `AirSend-Portable.zip`，双击 `轻送 AirSend.exe`，无需安装。
 - **安装版**　双击 `AirSend-Setup.exe`，可选择创建桌面图标、登录时自动启动。

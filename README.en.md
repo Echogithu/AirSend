@@ -13,7 +13,7 @@
 
 ## Get started
 
-During private testing, get the build from the maintainer. Once published, look under **Assets** on the [Echogithu/AirSend releases page](https://github.com/Echogithu/AirSend/releases). You do not need an app store download.
+Download the latest Windows version from [GitHub Releases](https://github.com/Echogithu/AirSend/releases).
 
 - **Portable** — Extract `AirSend-Portable.zip` and double-click `轻送 AirSend.exe`. No installation required.
 - **Installer** — Run `AirSend-Setup.exe`. You can add a desktop shortcut and start AirSend when you sign in.
