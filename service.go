@@ -20,7 +20,7 @@ import (
 	"github.com/lxn/win"
 )
 
-//go:embed LICENSE web/desk.html web/phone.html web/app.js web/desktop.js web/attachments.js web/theme.js web/style.css web/manifest.webmanifest web/icon.png
+//go:embed LICENSE web/desk.html web/phone.html web/app.js web/desktop.js web/attachments.js web/theme.js web/i18n.js web/en.js web/clipboard.js web/style.css web/manifest.webmanifest web/icon.png
 var pages embed.FS
 
 type object map[string]any
@@ -166,7 +166,7 @@ func (b *bridge) handler(admin bool) http.Handler {
 				w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 				fmt.Fprintf(w, "const limits=Object.freeze({text:%d,image:%d,file:%d,paste:%d,originals:%d,files:%d})", textLimit, imageLimit, fileLimit, pasteCount, originalCount, fileCount)
 				return
-			case "/desktop.js", "/attachments.js", "/app.js", "/theme.js", "/style.css", "/icon.png", "/manifest.webmanifest":
+			case "/i18n.js", "/en.js", "/clipboard.js", "/desktop.js", "/attachments.js", "/app.js", "/theme.js", "/style.css", "/icon.png", "/manifest.webmanifest":
 			default:
 				http.NotFound(w, r)
 				return
@@ -190,8 +190,8 @@ func (b *bridge) handler(admin bool) http.Handler {
 		if cookie != nil {
 			key = b.deviceKey(cookie.Value)
 		}
-		if (cmd == "file" || cmd == "image") && !admin {
-			b.receive(w, r, key, cmd == "image")
+		if (cmd == "file" || cmd == "image" || cmd == "copyImage") && !admin {
+			b.receive(w, r, key, cmd)
 			return
 		}
 		start := time.Now()
@@ -361,7 +361,7 @@ func (b *bridge) once(id string) bool {
 	b.seen[id] = now.Add(10 * time.Minute)
 	return true
 }
-func (b *bridge) receive(w http.ResponseWriter, r *http.Request, key string, paste bool) {
+func (b *bridge) receive(w http.ResponseWriter, r *http.Request, key, cmd string) {
 	b.Lock()
 	allowed := b.canReceive(key) && b.once(r.Header.Get("X-Request-ID"))
 	locked, lockID := b.target, b.lockID
@@ -379,6 +379,11 @@ func (b *bridge) receive(w http.ResponseWriter, r *http.Request, key string, pas
 		fail(w, 409, "正在接收其他文件")
 		return
 	}
+	if cmd == "copyImage" {
+		b.copyImage(w, r, key, copyToPC)
+		return
+	}
+	paste := cmd == "image"
 	var target Target
 	var focus win.HWND
 	if paste {

@@ -434,8 +434,8 @@ def check(pw,headless_only=False):
     check_http_entry()
     Thread(target=gui,daemon=True).start()
     browser=pw.chromium.launch(channel='msedge',headless=True,args=['--no-proxy-server'])
-    d=browser.new_page(viewport={'width':1100,'height':790})
-    c=browser.new_context(is_mobile=True,has_touch=True,viewport={'width':390,'height':844})
+    d=browser.new_page(locale='zh-CN',viewport={'width':1100,'height':790})
+    c=browser.new_context(locale='zh-CN',is_mobile=True,has_touch=True,viewport={'width':390,'height':844})
     m=c.new_page()
     errors=[]
     for page in [m,d]:
@@ -466,7 +466,7 @@ def check(pw,headless_only=False):
     assert cookie['httpOnly'] and not cookie['secure'] and cookie['sameSite']=='Strict'
     print('PASS HTTP QR decoded + desktop approval + LAN cookie')
     # 二次扫码复用当前标签页，URL 只有配对码片段改变。
-    other_phone=browser.new_page()
+    other_phone=browser.new_page(locale='zh-CN')
     other_phone.goto(mobile)
     other_phone.wait_for_selector('#digits')
     expect(d.locator('#approve')).to_be_hidden()
@@ -631,7 +631,7 @@ if __name__=='__main__':
         check_https_entry()
         with sync_playwright() as pw:
             browser=pw.chromium.launch(channel='msedge',headless=True,args=['--no-proxy-server'])
-            page=browser.new_page()
+            page=browser.new_page(locale='zh-CN')
             page.goto(pc)
             page.wait_for_selector('#qr[src]',timeout=5000)
             check_first_visit(page)

@@ -44,7 +44,7 @@ with socket.socket() as blocked:
         assert initial['networkState']=='confirm',initial['networkState']
         with sync_playwright() as pw:
             browser=pw.chromium.launch(channel='msedge',headless=True,args=['--no-proxy-server'])
-            gate=browser.new_page(viewport={'width':1080,'height':780})
+            gate=browser.new_page(locale='zh-CN',viewport={'width':1080,'height':780})
             gate.goto(base)
             expect(gate.locator('#trustNetwork')).to_be_visible()
             expect(gate.locator('#qr')).to_be_hidden()
@@ -64,7 +64,7 @@ with socket.socket() as blocked:
         print('PASS busy port recovered automatically without receiver restart')
         with sync_playwright() as pw:
             browser=pw.chromium.launch(channel='msedge',headless=True,args=['--no-proxy-server'])
-            d=browser.new_page(viewport={'width':1080,'height':810})
+            d=browser.new_page(locale='zh-CN',viewport={'width':1080,'height':810})
             d.goto(base)
             d.set_default_timeout(6200)
             def verify_qr(address):
@@ -86,7 +86,7 @@ with socket.socket() as blocked:
             verify_qr(local)
             d.click('#fixed')
             verify_qr(named)
-            m=browser.new_page(is_mobile=True,has_touch=True,viewport={'width':390,'height':844})
+            m=browser.new_page(locale='zh-CN',is_mobile=True,has_touch=True,viewport={'width':390,'height':844})
             m.set_default_timeout(9500)
             m.goto(named,timeout=14000)
             expect(m.locator('#phoneNetwork')).to_be_visible()
@@ -101,6 +101,12 @@ with socket.socket() as blocked:
             expect(m.locator('#host')).not_to_have_text('')
             expect(m.locator('#device')).to_have_text(m.inner_text('#host'))
             expect(m.locator('#work')).not_to_contain_text('固定入口')
+            assert not m.evaluate('window.isSecureContext')
+            expect(m.locator('#pasteLocal')).to_have_count(0)
+            expect(m.locator('#attach button:visible')).to_have_text(['照片','文件'])
+            m.tap('#draft')
+            expect(m.locator('#draft')).to_be_focused()
+            expect(m.locator('#draft')).to_have_attribute('placeholder','请输入')
             it.check_batch_ui(m,pathlib.Path(s['inbox']))
             expect(d.locator('#last')).to_contain_text('已收到')
             expect(d.locator('#last')).to_be_empty(timeout=4200)

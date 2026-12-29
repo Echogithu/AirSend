@@ -30,8 +30,8 @@ def anonymous(route):
 
 with receiver.running(), sync_playwright() as pw:
     browser = pw.chromium.launch(channel='msedge', headless=True)
-    d = browser.new_page(viewport={'width': 1060, 'height': 710}, color_scheme='light')
-    m = browser.new_page(viewport={'width': 390, 'height': 740}, is_mobile=True,
+    d = browser.new_page(locale='zh-CN',viewport={'width': 1060, 'height': 710}, color_scheme='light')
+    m = browser.new_page(locale='zh-CN',viewport={'width': 390, 'height': 740}, is_mobile=True,
                          has_touch=True, color_scheme='dark')
     m.route('**/api/status', anonymous)
     d.goto(receiver.pc)

@@ -20,7 +20,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-const version = "0.3.0-beta.1"
+const version = "0.3.0-beta.3"
 
 type preferences struct {
 	OpenAtLogin    bool

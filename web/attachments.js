@@ -166,7 +166,7 @@ function move(by){
   photos.splice(next,0,item)
   const strip=$('strip'),child=strip.children[selected]
   strip.insertBefore(child,strip.children[by<0?next:next+1]||null)
-  Array.from(strip.children).forEach((el,i)=>{el.lastChild.textContent=i+1;el.setAttribute('aria-label','第 '+(i+1)+' 张')})
+  Array.from(strip.children).forEach((el,i)=>{el.lastChild.textContent=i+1;bindUI(el,'第 '+(i+1)+' 张','aria-label')})
   choose(next)
   child.scrollIntoView({block:'nearest',inline:'nearest'})
 }
@@ -219,7 +219,7 @@ async function renderPhotos(){
   if(!first)return
   const size=sizeLabel(list.reduce((sum,f)=>sum+f.size,0))
   const description=(many?list.length+(images?' 张图片':' 个文件'):first.name)+' · '+size
-  label('filename',description)
+  many?label('filename',description):userText($('filename'),description)
   label('upload',retryFile===first?'重试未完成项':images?(many?'保存全部原图':'保存原图'):'保存文件到电脑')
   if(!preparing)return
   let failed=false
@@ -228,7 +228,7 @@ async function renderPhotos(){
     if(many){
       const item=document.createElement('button')
       item.type='button'
-      item.setAttribute('aria-label','第 '+(i+1)+' 张')
+      bindUI(item,'第 '+(i+1)+' 张','aria-label')
       movable(item);img.draggable=false
       img.alt=list[i].name
       const number=document.createElement('b')
@@ -246,7 +246,7 @@ async function renderPhotos(){
       failed=true
     }
   }
-  label('filename',description)
+  many?label('filename',description):userText($('filename'),description)
   preparing=false
   previewReady=!failed
   show('preview',!many&&!failed)

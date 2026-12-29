@@ -17,10 +17,10 @@ def pick(page, files):
 
 def check(pw):
     browser=pw.webkit.launch(headless=True)
-    d=browser.new_page()
+    d=browser.new_page(locale='zh-CN')
     d.goto(receiver.pc)
     expect(d.locator('#qr')).to_be_visible()
-    m=browser.new_page(**pw.devices['iPhone 13'],color_scheme='dark')
+    m=browser.new_page(**{**pw.devices['iPhone 13'],'locale':'zh-CN'},color_scheme='dark')
     errors=[]
     m.on('pageerror',lambda err:errors.append(str(err)))
     m.set_default_timeout(6500)

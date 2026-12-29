@@ -23,7 +23,8 @@ function deskHome(s){
   show('permission',!!candidate)
   document.querySelector('.grid').classList.toggle('permissionOnly',!!candidate)
   show('offlineHelp',!s.valid&&!candidate)
-  label('profileName',s.networkName||'当前专用网络')
+  if(s.networkName)label('profileName',s.networkName)
+  else bindUI($('profileName'),'当前专用网络')
   $('trustNetwork').disabled=busy||!candidate
   const paired=s.count>0
   if(s.pending)adding=false
@@ -41,8 +42,8 @@ function deskHome(s){
   show('incoming',!!s.transfer)
   show('recent',paired&&!s.pending&&!s.transfer)
   const title=document.querySelector('.intro h1'),subtitle=document.querySelector('.intro p')
-  title.textContent=candidate?'从手机发到电脑':!s.valid?'暂未接收':s.pending?'确认新设备':s.transfer?'正在接收文件':paired&&!adding?'设备与收件':'从手机发到电脑'
-  subtitle.textContent=candidate?'手机和电脑连到同一个家庭网络，允许后即可扫码。':!s.valid?'恢复连接后，轻送会自动重试。':s.pending?'请核对手机上的数字，只允许自己发起的连接。':s.transfer?'传输时请保持手机页面打开。':paired&&!adding?'在手机打开轻送，就能粘贴文字、图片或传文件。':'用手机打字、听写，也能传照片和文件。'
+  bindUI(title,candidate?'从手机发到电脑':!s.valid?'暂未接收':s.pending?'确认新设备':s.transfer?'正在接收文件':paired&&!adding?'设备与收件':'从手机发到电脑')
+  bindUI(subtitle,candidate?'手机和电脑连到同一个家庭网络，允许后即可扫码。':!s.valid?'恢复连接后，轻送会自动重试。':s.pending?'请核对手机上的数字，只允许自己发起的连接。':s.transfer?'传输时请保持手机页面打开。':paired&&!adding?'在手机打开轻送，就能粘贴文字、图片或传文件。':'用手机打字、听写，也能传照片和文件。')
   if(s.pending){
     if($('pin').textContent!==s.pending)$('trusted').checked=true
     label('approveTitle',s.pendingName+' 上的数字相同吗？')
@@ -56,7 +57,7 @@ function deskHome(s){
       const button=document.createElement('button'),icon=document.createElement('span'),name=document.createElement('strong'),status=document.createElement('span')
       icon.className='phoneIcon'
       name.textContent=device.Name
-      status.textContent=device.Online?'在线':device.CurrentMode?'未连接':'其他连接方式'
+      bindUI(status,device.Online?'在线':device.CurrentMode?'未连接':'其他连接方式')
       status.className='status'+(device.Online?' ok':'')
       button.append(icon,name,status)
       button.onclick=()=>editDevice(device)
@@ -76,7 +77,11 @@ function deskHome(s){
     recentSnapshot=next
     const list=$('receipts')
     list.replaceChildren()
-    if(!s.recent?.length)list.textContent='本次还没有收到文件'
+    if(!s.recent?.length){
+      const empty=document.createElement('span')
+      bindUI(empty,'本次还没有收到文件')
+      list.append(empty)
+    }
     for(const file of s.recent||[]){
       const row=document.createElement('div'),name=document.createElement('span'),size=document.createElement('span')
       name.textContent=file.Name
@@ -158,8 +163,8 @@ async function support(action){
     report.replaceChildren()
     for(const [key,title] of Object.entries({network:'电脑网络',service:'接收服务',alias:'扫码地址',storage:'保存位置'})){
       const term=document.createElement('dt'),detail=document.createElement('dd')
-      term.textContent=title
-      detail.textContent=result[key]
+      bindUI(term,title)
+      bindUI(detail,result[key])
       report.append(term,detail)
     }
     label('supportNote','')
@@ -219,15 +224,15 @@ function setupDesk(){
     adminCommand('deviceName',{id:editing,text:$('deviceName').value},'devicePanel')
   }
   $('removeDevice').onclick=()=>{
-    if(confirm('解除配对后，这台设备需要重新扫码。继续吗？'))adminCommand('removeDevice',{id:editing},'devicePanel')
+    if(confirm(tr('解除配对后，这台设备需要重新扫码。继续吗？')))adminCommand('removeDevice',{id:editing},'devicePanel')
   }
   $('revoke').onclick=()=>{
-    if(confirm('取消所有配对？所有设备都需要重新连接。'))adminCommand('revoke',{},'preferences')
+    if(confirm(tr('取消所有配对？所有设备都需要重新连接。')))adminCommand('revoke',{},'preferences')
   }
   $('login').onclick=()=>{
     if(!['on','off'].includes(loginStatus))return adminCommand('startupApps',{},'preferences')
     const enable=loginStatus==='off'
-    if(enable&&!confirm('登录 Windows 后自动启动当前程序？请保留程序位置，仅在可信家庭网络使用。'))return
+    if(enable&&!confirm(tr('登录 Windows 后自动启动当前程序？请保留程序位置，仅在可信家庭网络使用。')))return
     adminCommand('login',{enable},'preferences')
   }
   if(location.hash==='#update')support('update')

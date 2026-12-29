@@ -11,6 +11,7 @@ import (
 	"image/draw"
 	"image/png"
 	"io"
+	"net/http"
 	"runtime"
 	"strconv"
 	"strings"
@@ -142,4 +143,42 @@ func prepareImage(data []byte) (clipboard, error) {
 		return nil, errors.New("图片过大，无法放入剪贴板")
 	}
 	return parts, nil
+}
+
+// 复制只接受单张 PNG，不要求当前光标，也不向应用发送按键。
+func copyToPC(parts clipboard) (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	return pasteClipboard(parts, Target{}, 0, true, 0)
+}
+
+func (b *bridge) copyImage(w http.ResponseWriter, r *http.Request, key string, write func(clipboard) (string, error)) {
+	if r.ContentLength <= 0 || r.ContentLength > imageLimit || r.Header.Get("X-Image-Bytes") != "" || r.Header.Get("X-Text-Bytes") != "" {
+		fail(w, 400, "一次只能复制一张不超过 64 MB 的图片")
+		return
+	}
+	frame := make([]byte, r.ContentLength)
+	if _, err := io.ReadFull(r.Body, frame); err != nil {
+		fail(w, 400, "图片未收完整，请重试")
+		return
+	}
+	parts, err := prepareImage(frame)
+	if err != nil {
+		fail(w, 400, err.Error())
+		return
+	}
+	b.Lock()
+	defer b.Unlock()
+	if !b.canReceive(key) || r.Context().Err() != nil {
+		parts.free()
+		fail(w, 409, "连接已变化，未复制图片")
+		return
+	}
+	msg, err := write(parts)
+	if err != nil {
+		fail(w, 502, err.Error())
+		return
+	}
+	b.receipt(msg)
+	reply(w, 200, object{"msg": msg})
 }

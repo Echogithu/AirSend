@@ -1,8 +1,12 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/theme.js"></script><script src="/limits.js" defer></script><script src="/attachments.js" defer></script><script src="/app.js" defer></script><link rel="manifest" href="/manifest.webmanifest?voice-center"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/en.js" defer></script><script src="/i18n.js" defer></script><script src="/theme.js"></script><script src="/limits.js" defer></script><script src="/clipboard.js" defer></script><script src="/attachments.js" defer></script><script src="/app.js" defer></script><link rel="manifest" href="/manifest.webmanifest?voice-center"></head>
 <body id="phone">
 <header><div class="bar">
 <div class="brand"><img width="26" height="26" alt="" src="/icon.png?voice-center">轻送<small>AirSend</small></div>
 <span class="status" id="state" role="status">连接中</span>
+<div class="appearance languages">
+  <button class="plain" id="language" aria-label="语言" aria-controls="languageMenu" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
+  <div id="languageMenu" role="menu" aria-label="语言" hidden></div>
+</div>
 <div class="appearance">
   <button class="plain" id="theme" aria-label="外观" aria-controls="themeMenu" aria-expanded="false" aria-haspopup="menu"></button>
   <div id="themeMenu" role="menu" aria-label="外观" hidden></div>
@@ -65,7 +69,7 @@
     <div id="attach" class="row">
       <button id="image" class="plain"><svg class="i-photo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9.5" r="1.5"/><path d="m3 18 4-4 3 3 6-7 6 7"/></svg>照片</button>
       <button id="file" class="plain"><svg class="i-folder" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>文件</button>
-      <button id="undo" class="plain" hidden><svg class="i-undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg>找回文字</button>
+      <button id="undo" aria-label="找回文字" title="找回文字" class="plain" hidden><svg class="i-undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg><span>找回文字</span></button>
       <span id="length" class="small">0 字</span>
     </div>
     <input id="photos" multiple type="file" accept="image/*" hidden>
@@ -73,6 +77,7 @@
     <button id="acceptMode" class="notice" hidden>粘贴窗口已变，点此确认</button>
     <button id="ack" class="notice" hidden>上次可能已送达，查看电脑后点此继续</button>
     <div id="fileActions" class="actions" hidden>
+      <button id="copyImage" hidden>复制到电脑</button>
       <button id="pasteImage"><span data-label>粘贴图片</span></button>
       <button id="pasteBoth" class="primary" hidden>粘贴图片和文字</button>
     </div>
@@ -97,7 +102,7 @@
   <h3>把文字粘贴到电脑</h3>
   <p>先点电脑输入框，再用手机打字或听写，点「直接粘贴」。点锁图标可固定窗口。</p>
   <h3>只想复制</h3>
-  <p>点「复制到电脑」会替换电脑上刚复制的内容。之后在电脑上按 Ctrl + V 粘贴。</p>
+  <p>在输入框粘贴文字、链接或一张图片。点「复制到电脑」替换电脑剪贴板，再按 Ctrl + V。</p>
   <h3>发照片或文件</h3>
   <p>点「照片」多选，或复制图片后长按输入框粘贴。一次可贴 10 张，保存原图最多 20 张，每张 64&nbsp;MB。文件最多 10 个，每个 1&nbsp;GB。</p>
   <h3>下次怎么打开？</h3>

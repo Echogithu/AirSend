@@ -45,9 +45,9 @@ def mobile_dialog(page,trigger,panel):
 
 
 def check(browser):
-    d=browser.new_page(viewport={'width':1100,'height':810},color_scheme='light')
-    m=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
-    other=browser.new_page(is_mobile=True,has_touch=True)
+    d=browser.new_page(locale='zh-CN',viewport={'width':1100,'height':810},color_scheme='light')
+    m=browser.new_page(locale='zh-CN',viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+    other=browser.new_page(locale='zh-CN',is_mobile=True,has_touch=True)
     errors=[]
     for p in [d,m,other]:
         p.on('pageerror',lambda e:errors.append(str(e)))

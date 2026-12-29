@@ -10,11 +10,11 @@ go mod verify
 ./build.ps1 -Package
 ```
 
-内测版 0.3.0-beta.1 使用 Go 1.27.5 验证。若本机默认 Go 较旧，可在当前 PowerShell 会话中设置 `$env:GOTOOLCHAIN = "go1.27.5"` 再执行上述命令。第一次构建需要下载 Go 依赖。网页直接编入程序，无需 Node.js。省略 `-Package` 时只构建程序。
+内测版 0.3.0-beta.3 使用 Go 1.27.5 验证。若本机默认 Go 较旧，可在当前 PowerShell 会话中设置 `$env:GOTOOLCHAIN = "go1.27.5"` 再执行上述命令。第一次构建需要下载 Go 依赖。网页直接编入程序，无需 Node.js。省略 `-Package` 时只构建程序。
 
 | 输出 | 用途 |
 | --- | --- |
-| `dist/轻送 AirSend.exe` | 本地运行。若上一次构建仍在运行，请先从托盘退出。 |
+| `dist/轻送 AirSend.exe` | 本地测试入口。先从托盘退出已运行的轻送，再双击此文件。到「接收设置」核对版本并刷新手机页面。 |
 | `dist/AirSend-Portable.zip` | 分发给用户。包含程序、`先看这里.txt`、`LICENSE` 和 `THIRD-PARTY.txt`。 |
 
 ## 安装包
@@ -35,7 +35,7 @@ python -B tests/installer.py .checks/setup
 ## 代码位置
 
 - 根目录的 Go 文件负责托盘、局域网服务、配对、剪贴板和粘贴。`service.go` 处理请求校验和手机操作，`admin.go` 处理本机管理命令，`transfer.go` 负责流式收件。
-- `web/` 中 desktop.js 管理电脑界面，attachments.js 管理附件，app.js 管理连接、输入和操作。传输上限来自 limits.go。新增静态文件时检查 `service.go` 中的嵌入清单和路由。
+- `web/` 中 desktop.js 管理电脑界面，attachments.js 管理附件，app.js 管理连接、输入和操作。传输上限来自 limits.go。clipboard.js 处理系统粘贴的图片，i18n.js 和 en.js 处理网页语言。新增静态文件时检查 `service.go` 中的嵌入清单和路由。
 - 图标源文件是 `icons/AirSend.svg`。需要更新时，安装下方测试依赖后运行 `python -B scripts/make_icon.py`，核对 `icons/AirSend.ico` 与 `web/icon.png` 后重新构建。
 - `tests/` 包含 Windows 和浏览器集成测试。`docs/先看这里.txt` 是随包分发的离线指南。
 
@@ -66,6 +66,7 @@ python -m venv .venv
 ```powershell
 python -m playwright install webkit
 python -B tests/mobile_test.py
+python -B tests/beta2.py
 ```
 
 以下测试需要单独运行。

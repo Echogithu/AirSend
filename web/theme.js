@@ -18,7 +18,7 @@
     document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim()
     if(!trigger)return
     const [,text,path]=choices.find(([id])=>id===mode)
-    trigger.setAttribute('aria-label','外观，当前'+text)
+    bindUI(trigger,'外观，当前'+text,'aria-label')
     trigger.innerHTML=svg(path)
     for(const item of options)item.setAttribute('aria-checked',String(item.value===mode))
   }
@@ -30,6 +30,27 @@
   document.addEventListener('DOMContentLoaded',()=>{
     trigger=document.getElementById('theme')
     menu=document.getElementById('themeMenu')
+    options=makeMenu(trigger,menu,choices,()=>mode,value=>{
+      mode=value
+      apply()
+      try{localStorage.setItem(key,mode)}catch{}
+    })
+    apply()
+    const language=document.getElementById('language')
+    const languages=makeMenu(language,document.getElementById('languageMenu'),[
+      ['system','跟随系统'],['zh','简体中文'],['en','English']
+    ],()=>languageMode,value=>{
+      languageMode=value
+      try{localStorage.setItem(languageKey,value)}catch{}
+      applyLanguage()
+    })
+    function sync(){
+      for(const item of languages)item.setAttribute('aria-checked',String(item.value===languageMode))
+    }
+    document.addEventListener('airsend-language',sync)
+    sync()
+  })
+  function makeMenu(trigger,menu,choices,getMode,select){
     const check=svg('<path d="m5 12 4.5 4.5L19 7" stroke-width="2.3"/>')
     for(const [value,text,path] of choices){
       const item=document.createElement('button')
@@ -37,17 +58,12 @@
       item.tabIndex=-1
       item.value=value
       item.setAttribute('role','menuitemradio')
-      item.innerHTML=svg(path)+text+check
-      item.onclick=()=>{
-        mode=value
-        apply()
-        try{localStorage.setItem(key,mode)}catch{}
-        close(true)
-      }
+      item.innerHTML=(path?svg(path):'')+'<span></span>'+check
+      bindUI(item.querySelector('span'),text)
+      item.onclick=()=>{select(value);close(true)}
       menu.append(item)
     }
-    options=Array.from(menu.children)
-    apply()
+    const options=Array.from(menu.children)
     function close(restore){
       menu.hidden=true
       trigger.setAttribute('aria-expanded','false')
@@ -58,7 +74,7 @@
       trigger.setAttribute('aria-expanded','true')
       options[index].focus({preventScroll:true})
     }
-    trigger.onclick=()=>menu.hidden?open(options.findIndex(x=>x.value===mode)):close(true)
+    trigger.onclick=()=>menu.hidden?open(options.findIndex(x=>x.value===getMode())):close(true)
     trigger.onkeydown=e=>{
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){
         e.preventDefault()
@@ -85,5 +101,6 @@
     document.addEventListener('focusin',e=>{
       if(!menu.hidden&&!trigger.parentElement.contains(e.target)&&e.target.matches(':focus-visible'))close(false)
     })
-  })
+    return options
+  }
 })()

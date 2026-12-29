@@ -3,13 +3,14 @@ const $ = id => document.getElementById(id)
 const desk = !!$('desk')
 const show = (id, visible) => $(id).hidden = !visible
 function buttonLabel(button,text){
-  if(button.title===text)return
-  button.title=text
-  button.setAttribute('aria-label',text)
+  bindUI(button,text,'title')
+  bindUI(button,text,'aria-label')
 }
 function label(id,text) {
   const el=$(id).querySelector('[data-label]')||$(id)
-  if(el.textContent!==text)el.textContent=text
+  if(['host','name','profileName','incomingName','address','fingerprint','pin','code','check'].includes(id)){
+    userText(el,text)
+  }else bindUI(el,text)
 }
 let noticeTimer,receiptAction=''
 function note(text, bad=false, action='') {
@@ -102,6 +103,8 @@ function controls(){
   }
   show('textActions',!pastePhotos&&!preparing&&!saveOnly)
   show('fileActions',pastePhotos)
+  show('copyImage',pastePhotos&&photos.length===1&&!withText)
+  $('copyImage').disabled=busy||!online||unconfirmed||!pastePhotos||photos.length!==1||withText
   show('pasteBoth',withText)
   label('send',photos.length&&!pasted?'只贴文字':'直接粘贴')
   label('pasteImage',withText?'只贴图片':'粘贴图片')
@@ -126,7 +129,7 @@ function rememberText(text){
   lastText=text
 }
 function restoreText(text){
-  if(draft.value&&draft.value!==text&&!confirm('用这段文字替换当前草稿？'))return
+  if(draft.value&&draft.value!==text&&!confirm(tr('用这段文字替换当前草稿？')))return
   draft.value=text
   lastText=''
   save()
@@ -173,7 +176,7 @@ async function refresh(){
     if(modeChanged)show('acceptMode',true)
     else acceptMode()
     const target=/^(lockapp|loginui)$/i.test(s.app)?'请先解锁电脑':s.target?'已锁定 · '+appTitle(s.target.Name)+(s.away?'（已切走）':''):s.app?'粘贴到 '+appTitle(s.app):'请先点电脑输入框'
-    if((receiptAction==='send'||receiptAction==='image')&&$('current').textContent!==target)clearReceipt()
+    if((receiptAction==='send'||receiptAction==='image')&&$('current').textContent!==tr(target))clearReceipt()
     label('current',target)
     buttonLabel($('lock'),s.target?'解除锁定':'锁定窗口')
     $('lock').dataset.action=s.target?'follow':'lock'
@@ -201,14 +204,14 @@ async function act(action,data={},file=null){
   const transfer=['send','copy'].includes(action)||file
   let requested=false
   try{
-    if(action==='image'){
+    if(action==='image'||action==='copyImage'){
       if(data.text&&new TextEncoder().encode(data.text).length>limits.text){
         note('文字超过 128 KB，请缩短后再粘贴',true);return
       }
       note('正在准备图片…')
       file=await packImages(data)
     }
-    if(transfer) {remember('unknown','1');note(action==='image'?(data.text?'正在粘贴图文…':'正在粘贴图片…'):file?'正在发送文件…':'正在发送…')}
+    if(transfer) {remember('unknown','1');note(action==='image'?(data.text?'正在粘贴图文…':'正在粘贴图片…'):action==='copyImage'?'正在复制图片…':file?'正在发送文件…':'正在发送…')}
     requested=true
     const s=action==='saveFiles'?await saveOriginals():await call(action,data,file)
     if(action==='follow'||action==='lock'){lock=s.lock;acceptMode()}
@@ -220,8 +223,8 @@ async function act(action,data={},file=null){
       for(const id of ['qrBox','entry','request','lanNotice','verify'])show(id,false)
       document.querySelector('.grid').hidden=true
       $('settings').disabled=true
-      document.querySelector('.intro h1').textContent='已退出轻送'
-      document.querySelector('.intro p').textContent='下次使用时，双击程序即可。'
+      bindUI(document.querySelector('.intro h1'),'已退出轻送')
+      bindUI(document.querySelector('.intro p'),'下次使用时，双击程序即可。')
       label('connectTitle','已停止接收')
       label('address','')
       label('guide','可以关闭此页。')
@@ -234,11 +237,11 @@ async function act(action,data={},file=null){
       if(draft.value===data.text){draft.value='';save()}
     }
     if(transfer)dismissGuide()
-    if(action==='image'){
+    if(action==='image'||action==='copyImage'){
       pasted=true
       attachmentActions()
     }else if(file)finishPhotos()
-    if(action!=='pair')note(action==='send'?'已请求粘贴，请查看电脑':s.msg||'',false,action)
+    if(action!=='pair')note((action==='copy'||action==='copyImage')?'已复制到电脑，按 Ctrl + V 粘贴':action==='send'?'已请求粘贴，请查看电脑':s.msg||'',false,action)
   }catch(e){
     if(!requested){note(e.message?.includes('64 MB')?e.message:'无法转换图片，请改用保存原图',true);return}
     if(transfer&&(!e.status||e.status===502))uncertain(true)
@@ -357,8 +360,9 @@ if(desk){
     $(id).onclick=()=>picker.click()
     picker.onchange=()=>{if(picker.files[0])selectFiles(picker.files,id==='file');picker.value=''}
   }
-  draft.onpaste=e=>{
-    if(e.clipboardData.files.length){e.preventDefault();if(!busy)selectFiles(e.clipboardData.files)}
+  setupClipboard()
+  $('copyImage').onclick=()=>{
+    if(photos.length===1&&!draft.value.trim()&&previewReady&&!pasted)act('copyImage',{},photos[0])
   }
   $('stopUpload').onclick=()=>activeUpload?.abort()
   $('viewer').onclose=()=>{URL.revokeObjectURL($('fullPhoto').src);$('fullPhoto').removeAttribute('src')}
