@@ -41,16 +41,15 @@ with socket.socket() as blocked:
     try:
         assert not status()['valid']
         initial=status()
-        assert initial['networkState']=='confirm',initial['networkState']
+        assert initial['networkState']=='port',initial['networkState']
         with sync_playwright() as pw:
             browser=pw.chromium.launch(channel='msedge',headless=True,args=['--no-proxy-server'])
             gate=browser.new_page(locale='zh-CN',viewport={'width':1080,'height':780})
             gate.goto(base)
-            expect(gate.locator('#trustNetwork')).to_be_visible()
+            expect(gate.locator('#trustNetwork')).to_have_count(0)
             expect(gate.locator('#qr')).to_be_hidden()
             expect(gate.locator('#pause')).to_be_disabled()
-            gate.screenshot(path=str(root/'network-gate.png'),mask=[gate.locator('#profileName')],mask_color='#86868b')
-            gate.click('#trustNetwork')
+            gate.screenshot(path=str(root/'busy-port.png'),mask=[gate.locator('#name')],mask_color='#86868b')
             expect(gate.locator('#connectTitle')).to_contain_text('端口')
             browser.close()
         time.sleep(1.2)
@@ -94,6 +93,11 @@ with socket.socket() as blocked:
             m.click('#codeBox button')
             d.wait_for_selector('#approve')
             assert d.inner_text('#pin')==m.inner_text('#check')!=''
+            expect(d.locator('#trustNetwork')).to_have_count(0)
+            expect(d.locator('#profileName')).to_have_text(s['networkName'])
+            assert d.is_checked('#trusted')==s['rememberDefault']
+            d.uncheck('#trusted')
+            d.screenshot(path=str(root/'beta4-pair.png'),full_page=True,mask=[d.locator(q) for q in ['#qr','#code','#pin','#name','#profileName']],mask_color='#86868b')
             d.click('#approve')
             expect(m.locator('#draft')).to_be_visible()
             expect(m.locator('#draft')).to_have_attribute('placeholder','请输入')

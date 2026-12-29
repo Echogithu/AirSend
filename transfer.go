@@ -149,5 +149,5 @@ func (b *bridge) receiveFile(w http.ResponseWriter, r *http.Request, key string)
 }
 
 func (b *bridge) canReceive(key string) bool {
-	return !b.stopping && !b.paused && !b.offline && b.devices[key] > time.Now().Unix()
+	return !b.stopping && !b.paused && !b.offline && b.onNetwork(key) && b.devices[key] > time.Now().Unix()
 }

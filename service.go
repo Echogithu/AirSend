@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math/big"
 	"net/http"
 	"os"
@@ -32,18 +33,21 @@ type commandInput struct {
 }
 
 type bridge struct {
-	customLaunch              bool
-	networkName               string
-	candidate                 string
-	networkState              string
-	prefs                     preferences
-	lastSeen                  map[string]time.Time
-	homeNetwork, pendingName  string
-	settingsError, allowLogin bool
-	fingerprint               string
-	name, alias, notice       string
-	offline                   bool
-	currentIP                 func() bool
+	customLaunch                   bool
+	networkName                    string
+	scope                          string
+	generation                     uint64
+	temporaryOnly, rememberDefault bool
+	temporary                      map[string]string
+	networkState                   string
+	prefs                          preferences
+	lastSeen                       map[string]time.Time
+	homeNetwork, pendingName       string
+	settingsError, allowLogin      bool
+	fingerprint                    string
+	name, alias, notice            string
+	offline                        bool
+	currentIP                      func() bool
 	sync.Mutex
 	dir, local, mobile, phoneURL string
 	auth                         http.Cookie
@@ -86,7 +90,7 @@ func newBridge(dir, local, mobile string, https bool) *bridge {
 		scheme = "https://"
 		auth.Name, auth.Path, auth.Secure = "__Host-voice", "/", true
 	}
-	b := &bridge{dir: dir, local: local, mobile: mobile, phoneURL: scheme + mobile + "/", auth: auth, devices: map[string]int64{}, seen: map[string]time.Time{}, upload: make(chan bool, 1)}
+	b := &bridge{rememberDefault: true, dir: dir, local: local, mobile: mobile, phoneURL: scheme + mobile + "/", auth: auth, devices: map[string]int64{}, temporary: map[string]string{}, seen: map[string]time.Time{}, upload: make(chan bool, 1)}
 	if raw, e := os.ReadFile(filepath.Join(dir, "devices.json")); e == nil {
 		var devices map[string]int64
 		if json.Unmarshal(raw, &devices) == nil {
@@ -104,7 +108,11 @@ func newBridge(dir, local, mobile string, https bool) *bridge {
 func (b *bridge) renew() { b.code = number(); b.expires = time.Now().Add(5 * time.Minute) }
 func (b *bridge) save() error {
 	p := filepath.Join(b.dir, "devices.json")
-	data, _ := json.Marshal(b.devices)
+	saved := maps.Clone(b.devices)
+	for k := range b.temporary {
+		delete(saved, k)
+	}
+	data, _ := json.Marshal(saved)
 	if e := os.WriteFile(p+".new", data, 0600); e != nil {
 		return e
 	}
@@ -124,7 +132,20 @@ func (b *bridge) deviceKey(token string) string {
 	}
 	return "lan:" + digest(token)
 }
+
+// 旧授权只在原先确认的网络使用。新授权按网络隔离，包括同一 .local 地址的浏览器 Cookie。
+func (b *bridge) onNetwork(key string) bool {
+	_, scope, _ := strings.Cut(key, "@")
+	return scope == b.scope
+}
+
 func (b *bridge) handler(admin bool) http.Handler {
+	auth, generation := b.auth, b.generation
+	suffix := ""
+	if b.scope != "" {
+		auth.Name += "-" + b.scope[:16]
+		suffix = "@" + b.scope
+	}
 	host, origin, alias := b.mobile, strings.TrimSuffix(b.phoneURL, "/"), b.alias
 	if admin {
 		host, origin = b.local, "http://"+b.local
@@ -185,10 +206,10 @@ func (b *bridge) handler(admin bool) http.Handler {
 			return
 		}
 		cmd := strings.TrimPrefix(r.URL.Path, "/api/")
-		cookie, _ := r.Cookie(b.auth.Name)
+		cookie, _ := r.Cookie(auth.Name)
 		key := ""
 		if cookie != nil {
-			key = b.deviceKey(cookie.Value)
+			key = b.deviceKey(cookie.Value) + suffix
 		}
 		if (cmd == "file" || cmd == "image" || cmd == "copyImage") && !admin {
 			b.receive(w, r, key, cmd)
@@ -249,6 +270,10 @@ func (b *bridge) handler(admin bool) http.Handler {
 			b.handleAdmin(w, cmd, input, valid, now)
 			return
 		}
+		if generation != b.generation || b.offline {
+			fail(w, 409, "网络已改变，请重新确认")
+			return
+		}
 		if cmd == "pair" {
 			if now.Before(b.blocked) {
 				fail(w, 429, "尝试过多，请稍后再试")
@@ -267,11 +292,11 @@ func (b *bridge) handler(admin bool) http.Handler {
 			b.attempts = 0
 			b.renew()
 			token := secret()
-			b.pending = b.deviceKey(token)
+			b.pending = b.deviceKey(token) + suffix
 			b.pendingName = platformName(r.UserAgent())
 			b.pin = number()[:4]
 			b.until = now.Add(2 * time.Minute)
-			session := b.auth
+			session := auth
 			session.Value = token
 			http.SetCookie(w, &session)
 			reply(w, 200, object{"pending": b.pin})
@@ -281,7 +306,7 @@ func (b *bridge) handler(admin bool) http.Handler {
 			reply(w, 202, object{"pending": b.pin})
 			return
 		}
-		if b.devices[key] <= now.Unix() {
+		if !b.onNetwork(key) || b.devices[key] <= now.Unix() {
 			fail(w, 401, "请先配对")
 			return
 		}
@@ -425,7 +450,7 @@ func (b *bridge) receive(w http.ResponseWriter, r *http.Request, key, cmd string
 			if e == nil {
 				b.Lock()
 				code = 409
-				if b.devices[key] <= time.Now().Unix() || b.paused || b.lockID != lockID || r.Context().Err() != nil || b.offline {
+				if !b.canReceive(key) || b.lockID != lockID || r.Context().Err() != nil {
 					parts.free()
 					e = errors.New("连接或窗口设置已变化，未继续粘贴")
 				} else {

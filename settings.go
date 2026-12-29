@@ -20,11 +20,11 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-const version = "0.3.0-beta.3"
+const version = "0.3.0-beta.4"
 
 type preferences struct {
 	OpenAtLogin    bool
-	TrustedNetwork string
+	TrustedNetwork string // 仅用于匹配旧版配对
 	Computer       string
 	Folder         string
 	Labels         map[string]string
@@ -118,11 +118,14 @@ func (b *bridge) devicesView(now time.Time) []pairedDevice {
 		}
 		id := deviceID(key)
 		name := b.prefs.Labels[id]
+		if temp, ok := b.temporary[key]; ok {
+			name = temp
+		}
 		if name == "" {
 			name = "设备 " + strings.ToUpper(id[:4])
 		}
 		online := now.Sub(b.lastSeen[key]) < 8*time.Second && !b.offline || b.receiving != nil && b.receiving.owner == key
-		list = append(list, pairedDevice{id, name, online, strings.HasPrefix(key, "lan:") != b.auth.Secure, expiry})
+		list = append(list, pairedDevice{id, name, online, b.onNetwork(key) && strings.HasPrefix(key, "lan:") != b.auth.Secure, expiry})
 	}
 	sort.Slice(list, func(i, j int) bool {
 		if list[i].Expires != list[j].Expires {
@@ -138,11 +141,14 @@ func (b *bridge) manageDevice(id, name string, remove bool) error {
 		if deviceID(k) != id || exp <= time.Now().Unix() {
 			continue
 		}
+		_, temporary := b.temporary[k]
 		if remove {
 			delete(b.devices, k)
-			if err := b.save(); err != nil {
-				b.devices[k] = exp
-				return errors.New("未能保存撤销操作")
+			if !temporary {
+				if err := b.save(); err != nil {
+					b.devices[k] = exp
+					return errors.New("未能保存撤销操作")
+				}
 			}
 			if b.receiving != nil && b.receiving.owner == k {
 				b.receiving.stop()
@@ -151,6 +157,14 @@ func (b *bridge) manageDevice(id, name string, remove bool) error {
 			b.renew()
 		} else if !validLabelText(name) {
 			return errors.New("设备名称最多 32 个字")
+		}
+		if temporary {
+			if remove {
+				delete(b.temporary, k)
+			} else {
+				b.temporary[k] = name
+			}
+			return nil
 		}
 		p := b.prefs
 		p.Labels = maps.Clone(p.Labels)

@@ -288,7 +288,7 @@ if(desk){
   }
   setupDesk()
   for(const cmd of ['approve','deny','pause','inbox','exit'])$(cmd).onclick=()=>{
-    act(cmd,{code:$('pin').textContent,temporary:!$('trusted').checked})
+    act(cmd,{code:$('pin').textContent,id:$('pin').dataset.request,temporary:!$('trusted').checked})
   }
   refresh()
 }else{

@@ -18,7 +18,8 @@ func (b *bridge) adminStatus(valid bool, now time.Time) object {
 	devices := b.devicesView(now)
 	status := object{
 		"version": version, "valid": valid && !b.offline, "paused": b.paused,
-		"networkName": b.networkName, "networkState": b.networkState, "candidate": b.candidate,
+		"networkName": b.networkName, "networkState": b.networkState, "temporaryOnly": b.temporaryOnly,
+		"rememberDefault": b.rememberDefault, "requestID": deviceID(b.pending),
 		"name": b.displayName(), "target": b.target, "notice": b.notice,
 		"url": b.phoneURL, "alias": b.alias, "fingerprint": b.fingerprint,
 		"code": b.code, "pending": b.pin, "pendingName": b.pendingName,
@@ -43,18 +44,6 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 	case "upgrade", "health":
 		b.maintain(w, cmd, input.Text)
 		return
-	case "trustNetwork":
-		if b.candidate == "" || input.ID != b.candidate {
-			fail(w, 409, "网络已改变，请重新确认")
-			return
-		}
-		p := b.prefs
-		p.TrustedNetwork = b.candidate
-		if err := b.updateSettings(p); err != nil {
-			fail(w, 409, err.Error())
-			return
-		}
-		b.candidate = ""
 	case "status":
 		reply(w, 200, b.adminStatus(valid, now))
 		return
@@ -75,17 +64,24 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 		w.Header().Set("Content-Type", "image/png")
 		w.Write(png)
 		return
-	case "approve":
-		if b.pending == "" || input.Code != b.pin {
+	case "approve", "deny":
+		if b.pending == "" || input.Code != b.pin || input.ID != deviceID(b.pending) || b.offline {
 			fail(w, 409, "配对请求已变化")
 			return
 		}
+		if cmd == "deny" {
+			b.pending, b.pin = "", ""
+			b.renew()
+			break
+		}
 		lifetime := 90 * 24 * time.Hour
-		if input.Temporary {
+		temporary := input.Temporary || b.temporaryOnly
+		if temporary {
 			lifetime = 8 * time.Hour
+			b.temporary[b.pending] = ""
 		}
 		b.devices[b.pending] = now.Add(lifetime).Unix()
-		if b.save() != nil {
+		if !temporary && b.save() != nil {
 			delete(b.devices, b.pending)
 			fail(w, 500, "授权保存失败")
 			return
@@ -95,10 +91,6 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 		}
 		b.pending = ""
 		b.pin = ""
-	case "deny":
-		b.pending = ""
-		b.pin = ""
-		b.renew()
 	case "revoke":
 		old := b.devices
 		b.devices = map[string]int64{}
@@ -107,6 +99,7 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 			fail(w, 500, "撤销未保存，请退出程序")
 			return
 		}
+		clear(b.temporary)
 		b.pending = ""
 		b.pin = ""
 		b.renew()

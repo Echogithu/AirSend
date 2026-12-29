@@ -111,8 +111,10 @@ def check(browser):
     d.emulate_media(color_scheme='light')
     d.click('#addDevice')
     pair(d,other,temporary=True)
-    expires=sorted(json.loads((receiver.run/'devices.json').read_text()).values())
+    expires=sorted(device['Expires'] for device in receiver.command('status')['devices'])
     assert len(expires)==2
+    saved=json.loads((receiver.run/'devices.json').read_text())
+    assert list(saved.values())==[expires[-1]]
     for expiry, hours in zip(expires,[8,90*24]):
         assert abs(expiry-time.time()-hours*3600)<120
     expect(d.locator('#deviceList button')).to_have_count(2)

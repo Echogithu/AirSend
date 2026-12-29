@@ -30,10 +30,6 @@
       <h2 id="connectTitle">用手机扫码</h2>
     </div>
     <p class="network" id="network">手机和电脑需连接同一个网络</p>
-    <div id="permission" hidden>
-      <strong id="profileName"></strong>
-      <button id="trustNetwork" class="primary">允许在此网络接收</button>
-    </div>
     <button id="offlineHelp" class="plain" hidden>连接诊断</button>
     <div id="qrBox" hidden>
       <img id="qr" alt="手机配对二维码" width="212" height="212" hidden>
@@ -59,7 +55,9 @@
     <div class="target row"><svg class="i-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2.5"/><path d="M12 18v3m-5 0h10"/></svg><div class="meta"><h2 id="name">Windows</h2><span id="count"></span></div></div>
     <section id="request" hidden aria-live="polite">
       <h3 id="approveTitle">两边数字相同吗？</h3><b id="pin"></b>
-      <label class="trust"><input type="checkbox" id="trusted" checked>信任 90 天，取消勾选仅用 8 小时</label>
+      <p class="small" id="networkLabel"><span>当前网络</span> · <bdi id="profileName"></bdi></p>
+      <label class="trust" id="rememberOption"><input type="checkbox" id="trusted" aria-describedby="trustHint">在此网络记住这台设备 90 天</label>
+      <p class="small" id="trustHint"></p>
       <div class="actions"><button id="deny">拒绝</button><button class="primary" id="approve">允许配对</button></div>
     </section>
     <div class="receive">
@@ -119,7 +117,7 @@
   <div class="row"><h2 id="supportTitle" autofocus tabindex="-1">连接诊断</h2><form method="dialog"><button class="round" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
   <p id="supportNote" role="status"></p>
   <dl id="report" hidden></dl>
-  <p class="small" id="manualHelp" hidden>手机和电脑要连同一个网络。仍打不开时，检查 Windows 防火墙是否允许轻送通过专用网络，以及路由器是否隔离了设备。</p>
+  <p class="small" id="manualHelp" hidden>手机和电脑要连同一个网络。请先试试备用地址。防火墙或访客 Wi-Fi 可能会阻止设备互连。</p>
   <button class="primary" id="alternate" hidden>用备用二维码连接</button>
   <a id="release" href="https://github.com/Echogithu/AirSend/releases/latest" target="_blank" rel="noreferrer" hidden>前往 GitHub 下载</a>
 </dialog>

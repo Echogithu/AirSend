@@ -16,24 +16,19 @@ function deskReceipt(s){
   deskTimer=setTimeout(()=>label('last',''),remaining)
 }
 let adding=location.hash==='#pair', transferID='', deviceSnapshot='',recentSnapshot=''
-let candidate='',canUseIP=false
+let canUseIP=false, viewingDevices=false
 function deskHome(s){
-  candidate=s.candidate||''
   canUseIP=!!(s.valid&&s.alias)
-  show('permission',!!candidate)
-  document.querySelector('.grid').classList.toggle('permissionOnly',!!candidate)
-  show('offlineHelp',!s.valid&&!candidate)
-  if(s.networkName)label('profileName',s.networkName)
-  else bindUI($('profileName'),'当前专用网络')
-  $('trustNetwork').disabled=busy||!candidate
-  const paired=s.count>0
+  show('offlineHelp',!s.valid)
+  const paired=s.devices.some(d=>d.CurrentMode)
+  if(!s.count||!s.valid||s.pending||paired)viewingDevices=false
   if(s.pending)adding=false
-  if(s.count&&!authorized&&s.valid&&receiptDeadline!==null)note('手机已连接。点一下电脑输入框，在手机上试试粘贴。',false,'paired')
-  const pairingView=!paired||adding||!s.valid||!s.devices.some(d=>d.CurrentMode)
+  if(s.devices.some(d=>d.ID===$('pin').dataset.request)&&$('pin').textContent&&!s.pending)note('手机已连接。点一下电脑输入框，在手机上试试粘贴。',false,'paired')
+  const pairingView=(!paired&&!viewingDevices)||adding||!s.valid
   const active=document.activeElement
   show('myDevices',!pairingView)
   show('connect',pairingView)
-  show('backDevices',paired&&s.valid&&s.devices.some(d=>d.CurrentMode))
+  show('backDevices',s.count>0&&s.valid)
   if(active===$('addDevice')&&pairingView)$('backDevices').focus()
   if(active===$('backDevices')&&!pairingView)$('addDevice').focus()
   show('fallback',s.valid)
@@ -42,10 +37,17 @@ function deskHome(s){
   show('incoming',!!s.transfer)
   show('recent',paired&&!s.pending&&!s.transfer)
   const title=document.querySelector('.intro h1'),subtitle=document.querySelector('.intro p')
-  bindUI(title,candidate?'从手机发到电脑':!s.valid?'暂未接收':s.pending?'确认新设备':s.transfer?'正在接收文件':paired&&!adding?'设备与收件':'从手机发到电脑')
-  bindUI(subtitle,candidate?'手机和电脑连到同一个家庭网络，允许后即可扫码。':!s.valid?'恢复连接后，轻送会自动重试。':s.pending?'请核对手机上的数字，只允许自己发起的连接。':s.transfer?'传输时请保持手机页面打开。':paired&&!adding?'在手机打开轻送，就能粘贴文字、图片或传文件。':'用手机打字、听写，也能传照片和文件。')
+  bindUI(title,!s.valid?'暂未接收':s.pending?'确认新设备':s.transfer?'正在接收文件':!pairingView?'设备与收件':'从手机发到电脑')
+  bindUI(subtitle,!s.valid?'恢复连接后，轻送会自动重试。':s.pending?'请核对手机上的数字，只允许自己发起的连接。':s.transfer?'传输时请保持手机页面打开。':!pairingView?'在手机打开轻送，就能粘贴文字、图片或传文件。':'用手机打字、听写，也能传照片和文件。')
   if(s.pending){
-    if($('pin').textContent!==s.pending)$('trusted').checked=true
+    if($('pin').dataset.request!==s.requestID){
+      $('pin').dataset.request=s.requestID
+      $('trusted').checked=s.rememberDefault
+    }
+    show('networkLabel',!!s.networkName)
+    label('profileName',s.networkName)
+    show('rememberOption',!s.temporaryOnly)
+    bindUI($('trustHint'),s.temporaryOnly?'无法识别网络，仅本次使用，最长 8 小时。':'不勾选仅本次使用，最长 8 小时。')
     label('approveTitle',s.pendingName+' 上的数字相同吗？')
   }
   const devices=s.devices||[]
@@ -136,7 +138,7 @@ async function openSettings(){
   loginStatus=p.login==='legacy'?'on':p.login
   const managed=loginStatus==='off'||loginStatus==='on'
   label('login',managed?(loginStatus==='on'?'关闭':'开启'):'系统设置')
-  label('loginHint',managed?'仅在已允许的专用网络接收。':p.login==='shortcut'?'已有启动快捷方式，可在 Windows 中管理。':p.login==='custom'?'使用了自定义启动参数。':'请在 Windows 中管理。')
+  label('loginHint',managed?'换到新网络后需重新配对。':p.login==='shortcut'?'已有启动快捷方式，可在 Windows 中管理。':p.login==='custom'?'使用了自定义启动参数。':'请在 Windows 中管理。')
   $('preferences').showModal()
 }
 function setLaunch(enabled){
@@ -185,21 +187,17 @@ function setupDesk(){
     adding=true
     $('direct').click()
   }
-  $('trustNetwork').onclick=async()=>{
-    if(!candidate||busy)return
-    $('trustNetwork').disabled=true
-    if(await adminCommand('trustNetwork',{id:candidate}))note('已允许，正在连接…',false,'trust')
-  }
   $('pairedDevices').onclick=()=>{
     $('preferences').close()
     adding=false
+    viewingDevices=true
     refresh().then(()=>$('deviceList').querySelector('button')?.focus())
   }
   $('openAtLogin').onclick=async()=>{
     const enable=$('openAtLogin').getAttribute('aria-checked')!=='true'
     if(await adminCommand('openAtLogin',{enable}))setLaunch(enable)
   }
-  $('backDevices').onclick=()=>{adding=false;refresh()}
+  $('backDevices').onclick=()=>{adding=false;viewingDevices=true;refresh()}
   $('addDevice').onclick=()=>{adding=true;refresh()}
   $('stopFile').onclick=()=>adminCommand('stopFile',{id:transferID})
   $('settings').onclick=$('manage').onclick=openSettings
@@ -242,7 +240,7 @@ function setupDesk(){
 async function desktop(s){
   const pairingView=deskHome(s)
   show('qrBox',s.valid)
-  label('connectTitle',s.valid?'用手机扫码':candidate?'信任这个网络吗？':s.networkState==='port'?'接收端口不可用':'等待专用网络')
+  label('connectTitle',s.valid?'用手机扫码':s.networkState==='port'?'接收端口不可用':'等待网络')
   label('network',s.valid?'手机和电脑需连接同一个网络':s.notice||'网络恢复后自动重连')
   label('name',s.name||'Windows')
   show('entry',s.valid&&!!s.alias)
@@ -265,7 +263,7 @@ async function desktop(s){
   if(!s.valid){
     show('lanNotice',false)
     show('verify',false)
-    state(candidate?'等待允许':'等待网络')
+    state('等待网络')
     label('address','')
     qrCode=''
     return

@@ -173,7 +173,11 @@ func start() error {
 	done := make(chan struct{})
 	refreshLAN := func() {
 		lan, index := network(*ip, home)
-		if lan == nil || lan.IP.IsLoopback() {
+		if lan != nil && lan.IP.IsLoopback() {
+			mobile.update(lan)
+			return
+		}
+		if lan == nil {
 			mobile.inspect(lan, "", -1, "")
 			return
 		}

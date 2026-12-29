@@ -64,7 +64,7 @@ func checkPair(t *testing.T, secure bool) {
 		t.Fatal("pairing cookie mode")
 	}
 	call(false, "status", "{}", 202)
-	call(true, "approve", `{"code":"`+pair["pending"].(string)+`"}`, 200)
+	call(true, "approve", `{"id":"`+deviceID(b.pending)+`","code":"`+pair["pending"].(string)+`"}`, 200)
 	phone := call(false, "status", "{}", 200)
 	for _, field := range []string{"devices", "inbox", "code", "recent", "pendingName", "fingerprint"} {
 		if _, ok := status[field]; !ok {

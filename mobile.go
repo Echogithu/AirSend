@@ -35,6 +35,12 @@ func (m *mobileService) stop() {
 		b.target = nil
 		b.renew()
 	}
+	b.generation++
+	for key := range b.temporary {
+		delete(b.devices, key)
+	}
+	clear(b.temporary)
+	clear(b.lastSeen)
 	b.offline = true
 	if b.receiving != nil {
 		b.receiving.stop()
@@ -92,7 +98,7 @@ func (m *mobileService) update(lan *net.IPNet) {
 	b.Lock()
 	b.homeNetwork = (&net.IPNet{IP: lan.IP.Mask(lan.Mask), Mask: lan.Mask}).String()
 	b.mobile, b.phoneURL, b.alias, b.fingerprint = addr, phoneURL, alias, fingerprint
-	b.offline, b.notice = false, ""
+	b.offline, b.notice, b.networkState = false, "", "ready"
 	b.Unlock()
 	phone := b.handler(false)
 	srv := server(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -132,39 +138,32 @@ func validLabel(s string) bool {
 	return true
 }
 
-// 仅在管理页确认过的专用网络上开放端口。回环用于本机测试。
+// 网络类别只影响配对选项的默认值。网络标识与网段共同限定授权范围。
 func (m *mobileService) inspect(lan *net.IPNet, id string, category int32, name string) {
 	b := m.b
-	state, description, candidate := "ready", "", ""
-	b.Lock()
-	previous := b.prefs.TrustedNetwork
-	b.Unlock()
-	switch {
-	case lan == nil:
-		state, description = "offline", "未连到可用的局域网。请检查电脑网络和启动时指定的家庭网段。"
-	case lan.IP.IsLoopback():
-	case id == "":
-		state, description = "unknown", "无法识别当前网络。请检查 Windows 网络连接，轻送会自动重试。"
-	case category != 1:
-		state, description = "public", "仅在专用网络接收。请连回家庭网络，勿在公共 Wi-Fi 上启用。"
-	default:
-		key := digest(id + "|" + lan.IP.Mask(lan.Mask).String() + "/" + lan.Mask.String())
-		if previous != key {
-			state, description, candidate = "confirm", "仅在自己的家庭网络中允许。", key
-			if !b.auth.Secure {
-				description += "连接未加密。"
-			}
-		}
-	}
-	if state != "ready" {
+	if lan == nil {
 		m.update(nil)
 		b.Lock()
-		b.candidate, b.networkState, b.notice, b.networkName = candidate, state, description, name
+		b.networkState, b.notice, b.networkName = "offline", "未连到可用的局域网。请检查电脑网络和启动时指定的家庭网段。", ""
 		b.Unlock()
 		return
 	}
+	temporaryOnly := id == ""
+	scope := digest(id + "|" + lan.IP.Mask(lan.Mask).String() + "/" + lan.Mask.String())
 	b.Lock()
-	b.candidate, b.networkState, b.networkName = "", "ready", name
+	if !temporaryOnly && scope == b.prefs.TrustedNetwork {
+		scope = ""
+	}
+	changed := scope != b.scope
+	b.Unlock()
+	// 两个不同的网络可能给电脑分配完全相同的地址。
+	if changed && m.server != nil {
+		m.stop()
+	}
+	b.Lock()
+	b.scope, b.networkName = scope, name
+	b.temporaryOnly = temporaryOnly
+	b.rememberDefault = !temporaryOnly && category == 1
 	b.Unlock()
 	m.update(lan)
 }
