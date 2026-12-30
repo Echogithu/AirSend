@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
@@ -59,7 +60,28 @@ func publishFile(tmp, dir, name string) (string, error) {
 	return "", errors.New("重名过多")
 }
 
-func (b *bridge) receiveFile(w http.ResponseWriter, r *http.Request, key string) {
+// CF_HDROP 指向刚保存的本地文件，资源管理器按 Ctrl+V 时复制它。手机不能指定本机路径。
+func fileDrop(path string) []byte {
+	// DROPFILES: 20 字节头，后跟以两个 NUL 结尾的 UTF-16 文件列表。
+	names, _ := windows.UTF16FromString(path)
+	buf := make([]byte, 20+2*(len(names)+1))
+	binary.LittleEndian.PutUint32(buf, 20)
+	binary.LittleEndian.PutUint32(buf[16:], 1)
+	for i, c := range names {
+		binary.LittleEndian.PutUint16(buf[20+2*i:], c)
+	}
+	return buf
+}
+
+func photoExtension(name string) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".heic", ".heif", ".bmp":
+		return true
+	}
+	return false
+}
+
+func (b *bridge) receiveFile(w http.ResponseWriter, r *http.Request, key string, write func(clipboard) (string, error)) {
 	name, err := safeName(r.URL.Query().Get("name"))
 	if err != nil {
 		fail(w, 400, "请换一个有效的文件名")
@@ -68,6 +90,20 @@ func (b *bridge) receiveFile(w http.ResponseWriter, r *http.Request, key string)
 	if r.ContentLength <= 0 || r.ContentLength > fileLimit {
 		fail(w, 413, "请选择非空文件，每个最多 1 GB")
 		return
+	}
+	// 兼容旧版单独的「复制为文件」，新版复制不走收件夹。
+	copyFile := r.Header.Get("X-Copy-Photo") == "1"
+	var previous uintptr
+	if copyFile {
+		previous = seq()
+		if !photoExtension(name) {
+			fail(w, 400, "请从照片中选择一张图片")
+			return
+		}
+		if r.ContentLength > imageLimit {
+			fail(w, 413, "一次只能复制一张不超过 64 MB 的图片")
+			return
+		}
 	}
 	t := &fileTransfer{ID: secret(), Name: name, Size: r.ContentLength, owner: key, controller: http.NewResponseController(w)}
 	b.Lock()
@@ -143,8 +179,22 @@ func (b *bridge) receiveFile(w http.ResponseWriter, r *http.Request, key string)
 		return
 	}
 	staged = false
-	b.recent = append([]fileReceipt{{dst, done, time.Now().UnixMilli()}}, b.recent[:min(len(b.recent), 4)]...)
+	b.recent = append([]fileReceipt{{dst, done, time.Now().UnixMilli()}}, b.recent[:min(len(b.recent), recentLimit-1)]...)
 	b.receipt("已收到 " + dst)
+	if copyFile {
+		// 上传期间用户复制了其他内容时，保留新剪贴板。原件已落盘，不引导重新上传。
+		if previous == seq() {
+			const cfHDrop = 15
+			if mem := alloc(fileDrop(filepath.Join(dir, dst))); mem != 0 {
+				if _, err := write(clipboard{{cfHDrop, mem}}); err == nil {
+					reply(w, 200, object{"msg": "文件已复制，请在电脑文件夹按 Ctrl + V"})
+					return
+				}
+			}
+		}
+		reply(w, 200, object{"msg": "原图已保存到收件夹，未复制文件", "copyFailed": true})
+		return
+	}
 	reply(w, 200, object{"msg": "已保存到电脑收件夹 · " + dst})
 }
 

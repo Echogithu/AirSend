@@ -10,7 +10,7 @@ go mod verify
 ./build.ps1 -Package
 ```
 
-内测版 0.3.0-beta.4 使用 Go 1.27.5 验证。若本机默认 Go 较旧，可在当前 PowerShell 会话中设置 `$env:GOTOOLCHAIN = "go1.27.5"` 再执行上述命令。第一次构建需要下载 Go 依赖。网页直接编入程序，无需 Node.js。省略 `-Package` 时只构建程序。
+内测版 0.3.0-beta.7 使用 Go 1.27.5 验证。若本机默认 Go 较旧，可在当前 PowerShell 会话中设置 `$env:GOTOOLCHAIN = "go1.27.5"` 再执行上述命令。第一次构建需要下载 Go 依赖。网页直接编入程序，无需 Node.js。省略 `-Package` 时只构建程序。
 
 | 输出 | 用途 |
 | --- | --- |
@@ -67,6 +67,7 @@ python -m venv .venv
 python -m playwright install webkit
 python -B tests/mobile_test.py
 python -B tests/beta2.py
+python -B tests/beta5.py
 ```
 
 以下测试需要单独运行。

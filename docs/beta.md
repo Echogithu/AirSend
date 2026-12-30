@@ -26,6 +26,6 @@
 - 简介建议用「轻送 AirSend · 用手机给 Windows 打字、贴图和传文件，手机无需安装 App」。
 - Topics 建议用 `windows`、`go`、`clipboard`、`dictation`、`file-transfer`、`local-network`、`mobile-web`。只写已经提供的能力。
 - 确认历史提交的作者名、邮箱、工作流日志和素材均适合公开。检查 [安全反馈入口](../SECURITY.md#报告安全问题)，公开后启用并实际检查私密报告入口。
-- 版本标题建议用「轻送 AirSend v0.3.0-beta.4 · Windows x64」。[发布说明草稿](release.md)供对应版本的 GitHub Release 使用。标签需匹配源码版本；若已有同名标签，先核对指向，禁止移动已发布标签。
+- 版本标题建议用「轻送 AirSend v0.3.0-beta.7 · Windows x64」。[发布说明草稿](release.md)供对应版本的 GitHub Release 使用。标签需匹配源码版本；若已有同名标签，先核对指向，禁止移动已发布标签。
 - 在标签构建生成的草稿中确认 Pre-release 已选中。重新下载该次构建，核对两个包的 SHA-256、安装内容与解压后的浏览器回归。主分支的检查记录不能替代标签构建验收。
 - 仓库可见性与发布草稿分别确认。发布后用未登录窗口验证下载链接，再同步两份 README 的内测提示。若只有预发布版，通过 Releases 列表分发，应用内检查更新只查询公开正式版。

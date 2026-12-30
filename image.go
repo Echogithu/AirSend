@@ -9,9 +9,11 @@ import (
 	"github.com/lxn/win"
 	"image"
 	"image/draw"
+	"image/jpeg"
 	"image/png"
 	"io"
 	"net/http"
+	"net/url"
 	"runtime"
 	"strconv"
 	"strings"
@@ -28,29 +30,44 @@ func (t Target) stamp() string {
 }
 
 func imageFormats(data []byte) ([]byte, []byte, error) {
-	cfg, e := png.DecodeConfig(bytes.NewReader(data))
+	isJPEG := bytes.HasPrefix(data, []byte{0xff, 0xd8})
+	config, decode := png.DecodeConfig, png.Decode
+	if isJPEG {
+		config, decode = jpeg.DecodeConfig, jpeg.Decode
+	}
+	cfg, e := config(bytes.NewReader(data))
 	if e != nil {
-		return nil, nil, errors.New("图片格式无效，请改用保存原图")
+		return nil, nil, errors.New("图片格式无效，请改用发送原图")
 	}
 	w, h := cfg.Width, cfg.Height
-	if w > 4096 || h > 4096 || w*h > 12000000 {
-		return nil, nil, errors.New("图片尺寸过大，请改用保存原图")
+	if w <= 0 || h <= 0 || w > 4096 || h > 4096 || w*h > pixelLimit {
+		return nil, nil, errors.New("图片尺寸过大，请改用发送原图")
 	}
-	img, e := png.Decode(bytes.NewReader(data))
+	img, e := decode(bytes.NewReader(data))
 	if e != nil {
-		return nil, nil, errors.New("图片无法解码，请改用保存原图")
+		return nil, nil, errors.New("图片无法解码，请改用发送原图")
 	}
-	// 重新编码，不把上传数据中未经校验的附加内容交给其他应用。
+	// PNG 保留透明通道。CF_DIB 用白底。JPEG 只转换一次像素，两种格式复用。
+	rgba := image.NewRGBA(img.Bounds())
+	if isJPEG {
+		draw.Draw(rgba, rgba.Bounds(), img, image.Point{}, draw.Src)
+		rgba = orientPhoto(rgba, jpegOrientation(data))
+		img = rgba
+		w, h = rgba.Rect.Dx(), rgba.Rect.Dy()
+	} else {
+		draw.Draw(rgba, rgba.Bounds(), image.White, image.Point{}, draw.Src)
+		draw.Draw(rgba, rgba.Bounds(), img, img.Bounds().Min, draw.Over)
+	}
+	// 重新编码以隔离上传的附加数据。大图只在本地剪贴板使用，跳过耗时的压缩搜索。
 	var encoded bytes.Buffer
 	enc := png.Encoder{CompressionLevel: png.BestSpeed}
+	if w*h >= 1<<20 {
+		enc.CompressionLevel = png.NoCompression
+		encoded.Grow(4*w*h + 65536)
+	}
 	if e = enc.Encode(&encoded, img); e != nil {
 		return nil, nil, errors.New("无法转换图片")
 	}
-
-	// 注册的 PNG 格式保留透明通道；传统软件使用白底、从下到上且行宽对齐的 CF_DIB。
-	rgba := image.NewRGBA(img.Bounds())
-	draw.Draw(rgba, rgba.Bounds(), image.White, image.Point{}, draw.Src)
-	draw.Draw(rgba, rgba.Bounds(), img, img.Bounds().Min, draw.Over)
 	stride := (w*3 + 3) &^ 3
 	dib := make([]byte, 40+stride*h)
 	for i, v := range []uint32{40, uint32(w), uint32(h), 1 | 24<<16, 0, uint32(stride * h)} {
@@ -145,7 +162,7 @@ func prepareImage(data []byte) (clipboard, error) {
 	return parts, nil
 }
 
-// 复制只接受单张 PNG，不要求当前光标，也不向应用发送按键。
+// 复制只写剪贴板，不要求当前光标，也不向应用发送按键。
 func copyToPC(parts clipboard) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -153,11 +170,24 @@ func copyToPC(parts clipboard) (string, error) {
 }
 
 func (b *bridge) copyImage(w http.ResponseWriter, r *http.Request, key string, write func(clipboard) (string, error)) {
-	if r.ContentLength <= 0 || r.ContentLength > imageLimit || r.Header.Get("X-Image-Bytes") != "" || r.Header.Get("X-Text-Bytes") != "" {
+	// 新页面直接传 JPEG 或 PNG。只有浏览器转换过的图片才附上原文件。
+	// 两个头都不存在时，兼容旧页面仅复制图片、不保存文件的行为。
+	n := r.ContentLength
+	name, err := url.PathUnescape(r.Header.Get("X-Photo-Name"))
+	if raw := r.Header.Get("X-Preview-Bytes"); raw != "" || name != "" || err != nil {
+		var parseErr error
+		n, parseErr = strconv.ParseInt(raw, 10, 64)
+		if err != nil || name == "" || parseErr != nil || n <= 0 || n > r.ContentLength || r.ContentLength-n > imageLimit {
+			fail(w, 400, "图片未收完整，请重试")
+			return
+		}
+	}
+	if n <= 0 || n > imageLimit || r.Header.Get("X-Image-Bytes") != "" || r.Header.Get("X-Text-Bytes") != "" {
 		fail(w, 400, "一次只能复制一张不超过 64 MB 的图片")
 		return
 	}
-	frame := make([]byte, r.ContentLength)
+	previous := seq()
+	frame := make([]byte, n)
 	if _, err := io.ReadFull(r.Body, frame); err != nil {
 		fail(w, 400, "图片未收完整，请重试")
 		return
@@ -165,6 +195,15 @@ func (b *bridge) copyImage(w http.ResponseWriter, r *http.Request, key string, w
 	parts, err := prepareImage(frame)
 	if err != nil {
 		fail(w, 400, err.Error())
+		return
+	}
+	if name != "" {
+		var original io.Reader = r.Body
+		size := r.ContentLength - n
+		if size == 0 {
+			original, size = bytes.NewReader(frame), n
+		}
+		b.copyPhoto(w, r, key, photoSource{name, original, size}, parts, previous, write)
 		return
 	}
 	b.Lock()

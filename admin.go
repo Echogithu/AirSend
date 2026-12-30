@@ -2,7 +2,6 @@ package main
 
 import (
 	"net/http"
-	"os"
 	"strings"
 	"time"
 
@@ -162,11 +161,6 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 		b.receiving.stop()
 	case "pause":
 		b.togglePause()
-	case "inbox":
-		if e := os.MkdirAll(b.inbox(), 0700); e != nil || !openLocal(b.inbox()) {
-			fail(w, 500, "收件夹打不开")
-			return
-		}
 	case "exit":
 		if b.exit != nil {
 			time.AfterFunc(200*time.Millisecond, b.exit)

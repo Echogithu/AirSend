@@ -25,7 +25,9 @@ def check(browser, engine):
     expect(d.locator('#qr')).to_be_visible()
     expect(d.locator('html')).to_have_attribute('lang','en')
     capture(d,'clipboard-'+engine+'-pc',['#qr','#code','#name'])
+    expect(d.locator('#network')).to_contain_text('camera or WeChat')
     language(d,'zh')
+    expect(d.locator('#network')).to_contain_text('相机或微信')
     expect(d.locator('#connectTitle')).to_have_text('用手机扫码')
     language(d,'en')
     pair(d,m)
@@ -59,7 +61,8 @@ def check(browser, engine):
         if(url!='/api/copyImage')return realFetch(url,options)
         const data=await options.body.arrayBuffer()
         window.images.push(Array.from(new Uint8Array(data)))
-        return new Response('{}')
+        window.photoHeaders=options.headers
+        return new Response(JSON.stringify({msg:'已复制到电脑，可在应用或文件夹按 Ctrl + V'}))
       }
     """)
     expect(m.locator('#pasteLocal')).to_have_count(0)
@@ -114,6 +117,8 @@ def check(browser, engine):
     expect(m.locator('#msg')).to_contain_text('Ctrl')
     images=m.evaluate('window.images')
     assert len(images)==1 and bytes(images[0])==png
+    headers=m.evaluate('window.photoHeaders')
+    assert headers['X-Photo-Name']=='clipboard.png' and int(headers['X-Preview-Bytes'])==len(png)
     m.tap('#cancel')
     for width in (390,320):
         m.set_viewport_size({'width':width,'height':844})

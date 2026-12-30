@@ -196,6 +196,18 @@ func start() error {
 	return tray(dashboard, *quiet, b, func() {
 		refreshLAN()
 		go func() {
+			tick := time.NewTicker(time.Hour)
+			defer tick.Stop()
+			for {
+				cleanPhotoCache(*data, time.Now())
+				select {
+				case <-ctx.Done():
+					return
+				case <-tick.C:
+				}
+			}
+		}()
+		go func() {
 			if err := pc.Serve(control); err != nil && err != http.ErrServerClosed {
 				warn("电脑管理页已中断")
 				b.exit()
@@ -277,7 +289,7 @@ func tray(url string, quiet bool, b *bridge, serve, stop func()) error {
 					b.Lock()
 					folder := b.inbox()
 					b.Unlock()
-					if os.MkdirAll(folder, 0700) != nil || !openLocal(folder) {
+					if _, err := revealInbox(folder, ""); err != nil {
 						warn("无法打开收件夹")
 					}
 				case 2:

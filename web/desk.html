@@ -20,7 +20,7 @@
 </div>
 <div class="grid">
   <section class="sheet devices" hidden id="myDevices">
-    <div class="row"><h2>我的设备</h2><button id="addDevice" class="compact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>添加设备</button></div>
+    <div class="row"><h2>我的设备</h2><button id="addDevice" class="compact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M8 8h8v8H8Z"/></svg>手机扫码连接</button></div>
     <div id="deviceList"></div>
     <p class="small" id="deviceHelp"></p>
   </section>
@@ -29,7 +29,7 @@
       <button id="backDevices" class="round" aria-label="返回我的设备" title="返回我的设备" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></button>
       <h2 id="connectTitle">用手机扫码</h2>
     </div>
-    <p class="network" id="network">手机和电脑需连接同一个网络</p>
+    <p class="network" id="network">相机或微信均可，请连接同一个网络</p>
     <button id="offlineHelp" class="plain" hidden>连接诊断</button>
     <div id="qrBox" hidden>
       <img id="qr" alt="手机配对二维码" width="212" height="212" hidden>
@@ -38,9 +38,9 @@
     <details id="fallback">
       <summary>无法连接？</summary>
       <div id="entry" role="group" aria-label="手机入口" hidden>
-        <button id="fixed" aria-pressed="false">固定入口</button><button id="direct" aria-pressed="true">备用地址</button>
+        <button id="direct" aria-pressed="true">数字地址</button><button id="fixed" aria-pressed="false">电脑名称</button>
       </div>
-      <div id="address"></div>
+      <div id="address" dir="ltr"></div>
       <p id="guide" class="small"></p>
     </details>
     <details id="verify" hidden>
@@ -71,9 +71,10 @@
         <h3>粘贴文字或图片</h3>
         <p>先点电脑上的输入框，再在手机上点粘贴。</p>
         <h3>传文件</h3>
-        <p>在手机上点「文件」，选好后点「保存文件到电脑」。</p>
+        <p>在手机上点「文件」，选好后点「发送到电脑」。</p>
       </div>
-      <button id="inbox" class="primary"><svg class="i-folder" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>查看收到的文件</button>
+      <button id="inbox" class="primary"><svg class="i-folder" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>打开收件夹</button>
+      <div id="inboxResult" role="status" hidden><span id="inboxNote"></span><span id="inboxPath" dir="ltr"></span></div>
       <button id="pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg><svg class="i-resume" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg><span data-label>暂停接收</span></button>
     </div>
     <div class="row bottom"><button class="plain" id="manage">接收设置</button><button id="exit" class="plain">退出轻送</button></div>
@@ -117,8 +118,8 @@
   <div class="row"><h2 id="supportTitle" autofocus tabindex="-1">连接诊断</h2><form method="dialog"><button class="round" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
   <p id="supportNote" role="status"></p>
   <dl id="report" hidden></dl>
-  <p class="small" id="manualHelp" hidden>手机和电脑要连同一个网络。请先试试备用地址。防火墙或访客 Wi-Fi 可能会阻止设备互连。</p>
-  <button class="primary" id="alternate" hidden>用备用二维码连接</button>
+  <p class="small" id="manualHelp" hidden>请用手机相机扫码，在浏览器打开。访客 Wi-Fi 或防火墙可能会阻止设备互连。</p>
+  <button class="primary" id="alternate" hidden>显示数字地址二维码</button>
   <a id="release" href="https://github.com/Echogithu/AirSend/releases/latest" target="_blank" rel="noreferrer" hidden>前往 GitHub 下载</a>
 </dialog>
 </body></html>

@@ -1,9 +1,10 @@
 'use strict'
-// 使用浏览器解码照片，按显示方向转成静态 PNG。保存到电脑始终使用原文件。
+// 常见 JPEG、PNG 复用预览记录的尺寸，原样发送。其他格式或超大图才使用画布。
+const directPhotos=new WeakSet()
 async function asPNG(file,img){
   const w=img.naturalWidth,h=img.naturalHeight
   if(!w||!h)throw new Error('decode')
-  const scale=Math.min(1,4096/Math.max(w,h),Math.sqrt(12000000/(w*h)))
+  const scale=Math.min(1,4096/Math.max(w,h),Math.sqrt(limits.pixels/(w*h)))
   if(scale===1&&file.type==='image/png')return file
   const canvas=document.createElement('canvas')
   canvas.width=Math.max(1,Math.floor(w*scale))
@@ -16,7 +17,8 @@ async function asPNG(file,img){
   }finally{canvas.width=canvas.height=0}
 }
 const bytesLimit=limits.image
-const picture=f=>!f.fromFiles&&(/^image\/(png|jpeg|jpg|webp|gif|avif|heic|heif|bmp)$/i.test(f.type)||/\.(png|jpe?g|webp|gif|avif|heic|heif|bmp)$/i.test(f.name))
+const photoName=name=>/\.(png|jpe?g|webp|gif|avif|heic|heif|bmp)$/i.test(name)
+const picture=f=>!f.fromFiles&&(/^image\/(png|jpeg|jpg|webp|gif|avif|heic|heif|bmp)$/i.test(f.type)||photoName(f.name))
 let photos=[], selected=0, previewVersion=0, preparing=false
 async function decoded(file,fn){
   const img=new Image(),url=URL.createObjectURL(file)
@@ -25,15 +27,25 @@ async function decoded(file,fn){
     return await fn(img)
   }finally{img.removeAttribute('src');URL.revokeObjectURL(url)}
 }
+function pasteSource(file){
+  return directPhotos.has(file)?file:decoded(file,img=>asPNG(file,img))
+}
+async function packCopy(file,data){
+  const frame=await pasteSource(file)
+  data.previewBytes=frame.size
+  data.name=photoName(file.name)?file.name:'Photo.'+file.type.split('/')[1]
+  // 即使应用需要缩小的静态图，文件夹粘贴也保留所选文件的完整字节。
+  return frame===file?file:new Blob([frame,file],{type:'application/octet-stream'})
+}
 async function packImages(data){
   const parts=[]
   for(const file of photos){
     note('正在准备图片 '+(parts.length+1)+' / '+photos.length+'…')
-    const part=await decoded(file,img=>asPNG(file,img))
+    const part=await pasteSource(file)
     parts.push(part)
   }
   if(parts.length>1)data.sizes=parts.map(p=>p.size).join(',')
-  return new Blob(parts,{type:'application/octet-stream'})
+  return parts.length===1?parts[0]:new Blob(parts,{type:'application/octet-stream'})
 }
 let activeUpload=null, retryFile=null
 function uploadFile(file,index,count,offset,total){
@@ -185,7 +197,13 @@ async function thumbnail(file){
   const url=await decoded(file,async img=>{
     // 首次绘制前异步解码，避免在触摸事件里同步解码大图。
     if(img.decode)await img.decode()
-    const scale=Math.min(1,220/Math.max(img.naturalWidth,img.naturalHeight))
+    const w=img.naturalWidth,h=img.naturalHeight
+    if(w<=4096&&h<=4096&&w*h<=limits.pixels){
+      const sig=new Uint8Array(await file.slice(0,4).arrayBuffer())
+      if((sig[0]===255&&sig[1]===216&&sig[2]===255)||
+         (sig[0]===137&&sig[1]===80&&sig[2]===78&&sig[3]===71))directPhotos.add(file)
+    }
+    const scale=Math.min(1,220/Math.max(w,h))
     const canvas=document.createElement('canvas')
     canvas.width=Math.max(1,Math.round(img.naturalWidth*scale))
     canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
@@ -204,11 +222,12 @@ async function renderPhotos(){
   strip.replaceChildren()
   preview.removeAttribute('src')
   show('preview',false)
+  show('upload',true)
   show('readyFile',!!first)
   const images=!!first&&list.every(picture)
   fileList(images?[]:list)
   show('selectionHint',images&&list.length>limits.paste)
-  label('selectionHint','可保存全部原图。直接粘贴请选 10 张以内。')
+  label('selectionHint','可发送全部原图。直接粘贴请选 10 张以内。')
   show('gallery',many&&images)
   attachmentActions()
   buttonLabel($('clearPhotos'),images?'清空图片':'清空文件')
@@ -220,7 +239,7 @@ async function renderPhotos(){
   const size=sizeLabel(list.reduce((sum,f)=>sum+f.size,0))
   const description=(many?list.length+(images?' 张图片':' 个文件'):first.name)+' · '+size
   many?label('filename',description):userText($('filename'),description)
-  label('upload',retryFile===first?'重试未完成项':images?(many?'保存全部原图':'保存原图'):'保存文件到电脑')
+  label('upload',retryFile===first?'重试未完成项':images?(many?'发送全部原图':'发送原图'):'发送到电脑')
   if(!preparing)return
   let failed=false
   for(let i=0;i<list.length;i++){

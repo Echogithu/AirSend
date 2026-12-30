@@ -16,7 +16,7 @@ AirSend stays in the system tray after you close the browser tab. Double-click t
 ## Connect your phone
 
 1. Connect the phone and PC to the same home network. Ethernet on the same router also works.
-2. Scan the QR code on your PC with your phone camera. Open the page in Safari or Chrome. You can also open the displayed address and enter the eight-digit pairing code.
+2. Scan the QR code on your PC with your phone camera or WeChat. You can also open the displayed address and enter the eight-digit pairing code.
 3. Check the network name and compare the four digits on both screens. Click **Allow pairing** on your PC only for a request you started. The QR code refreshes every five minutes and after a request. Approve within two minutes.
 4. Bookmark the phone page. To reconnect on the same network for up to 90 days, select the remember option during pairing. Temporary access lasts up to eight hours and ends on exit or when the receiver detects a network change. If the network cannot be identified, only temporary access is available.
 
@@ -31,13 +31,14 @@ Tap the open padlock to lock the destination window. Switching away blocks direc
 ## Photos and files
 
 - **Paste** — Choose **Photos**, arrange up to 10 pictures and optionally type a caption. **Paste both** pastes pictures in order, followed by the text. The target must support images. Check for partial results before retrying. Pasting does not save a copy in the inbox.
-- **Save original** — Select up to 20 photos, each up to 64 MB. A pasted image may be resized. Save the original to keep the selected file. Even if your browser cannot preview a photo, you may still be able to save it.
-- **Files** — Choose up to 10 files, each up to 1 GB, then tap **Save to PC**. Use this for larger photos, too. Keep the page open. Cancelling keeps completed files. Retry incomplete files from the beginning.
-- **Open inbox** — Find received files on the PC. Duplicate names are numbered and some risky extensions get a `.blocked` suffix. Files are never opened automatically. Changing the folder in **Settings** leaves old files where they are.
+- **Send original** — Select up to 20 photos, each up to 64 MB. Pasting into apps can resize large images or change metadata. Send original preserves the exact bytes supplied by the browser. Even if your browser cannot preview a photo, you may still be able to save it.
+- For one photo, **Copy to PC** lets you press **Ctrl + V** in a chat or document to paste the image, or in a folder to paste the original file. Paste within 24 hours. Only **Send original** saves the photo in the inbox.
+- **Files** — Choose up to 10 files, each up to 1 GB, then tap **Send to PC**. Use this for larger photos, too. Keep the page open. Cancelling keeps completed files. Retry incomplete files from the beginning.
+- **Open inbox** — The home screen shows up to three recent files. Click a file to locate it. If Explorer stays in the background, click its taskbar icon. Duplicate names are numbered and some risky extensions get a `.blocked` suffix. Files are never opened automatically. Changing the folder in **Settings** leaves old files where they are.
 
 ## Reconnect, update or remove
 
-- **Scan fails** — On the PC, choose **Trouble connecting? → IP address** and scan again. Check **Settings → Diagnostics**. Guest Wi-Fi, client isolation, a proxy or a firewall may block the connection. Do not expose the receiver to the internet.
-- **Bookmark fails** — Open **Add device** and scan again. A new address, browser or home screen shortcut may use separate storage. If a transfer was interrupted, check the inbox or target app before repeating it.
+- **Scan fails** — Scan with your phone camera. If WeChat stalls, type the address under **Trouble connecting?** in your phone browser and enter the code. Check **Settings → Diagnostics**. Guest Wi-Fi, client isolation, a proxy or a firewall may block the connection. Do not expose the receiver to the internet.
+- **Bookmark fails** — Open **Connect phone** and scan again. A new address, browser or home screen shortcut may use separate storage. If a transfer was interrupted, check the inbox or target app before repeating it.
 - **Update** — **Check for updates** looks for public stable releases only. For beta builds use the original distribution channel. Wait for transfers to finish, quit from the tray, run the installer or replace the portable files, then check the version in **Settings** and reload the phone page. Preserve any custom launch options.
 - **Stop** — Pause receiving for this session or use **Quit AirSend** to stop listening. Select a device under **My devices** to revoke it. Before retiring the PC, back up the inbox, turn off startup and unpair all devices. Uninstall via Windows Installed apps or remove the portable program after quitting. Settings, saved pairings and received files remain on the PC.

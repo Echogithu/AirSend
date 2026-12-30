@@ -105,7 +105,8 @@ header:has(:is(#theme,#language)[aria-expanded=true])+main::after{content:"";pos
   min-width:0;
 }
 .row{justify-content:space-between;gap:12px}
-.target>.i-pc{width:32px;height:32px;stroke-width:1.45}
+.target:has(#fileFolder:not([hidden]))>.i-pc{display:none}
+#fileFolder,.target>.i-pc{width:32px;height:32px;stroke-width:1.45}
 .meta{display:grid;flex:1;min-width:0;gap:3px;overflow-wrap:anywhere}
 .actions{gap:12px}
 .actions button{flex:1;padding-inline:12px}
@@ -261,7 +262,7 @@ button:enabled:active,button:enabled:hover:active{transform:scale(.96)}
   #phone .actions svg{width:18px;height:18px}
   #phone button.compact{padding-inline:10px;min-height:44px}
   #phone .target{gap:10px}
-  #phone .target>.i-pc{width:26px;height:26px}
+  #phone #fileFolder,#phone .target>.i-pc{width:26px;height:26px}
   #current{font-size:16px}
   #strip button{width:72px;height:72px}
 }
@@ -272,7 +273,7 @@ button:enabled:active,button:enabled:hover:active{transform:scale(.96)}
   #attach{gap:12px}
   #attach button{gap:4px}
   #phone button.compact{padding-inline:8px}
-  #phone .target>.i-pc{display:none}
+  #phone #fileFolder,#phone .target>.i-pc{display:none}
   #digits{letter-spacing:.08em}
   #order{gap:6px}
   #readyFile{gap:8px}
@@ -371,8 +372,22 @@ progress::-webkit-progress-value{background:var(--blue)}
 #recent,#incoming{text-align:left;margin-bottom:8px;min-width:0}
 #recent h3{margin-bottom:12px}
 #receipts{font-size:14px;color:var(--muted)}
-#receipts .row{padding:8px 0}
-#receipts span:first-child,#incomingName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--ink)}
+#receipts .row{width:100%;padding:8px 10px;min-height:40px;border-radius:12px;font-weight:400;justify-content:space-between}
+#receipts .row:hover,#receipts .row:focus-visible{background:var(--control);transform:none}
+#receipts .row span:first-of-type{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#receipts .row svg,#receipts .row span+span{color:var(--muted)}
+#inboxResult{padding:12px 16px;border-radius:12px;background:var(--control);font-size:14px;text-align:left}
+#inboxPath{display:block;overflow-wrap:anywhere;user-select:text;cursor:text;margin-top:4px;color:var(--muted)}
+#pausedHint{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px 16px;background:var(--control);border-radius:12px;font-size:15px}
+#pausedHint svg{width:24px;height:24px}
+#pausedHint p{color:var(--muted);font-size:14px}
+#work.documents #draft:placeholder-shown{height:50px;min-height:50px;margin-top:16px}
+#bookmark{padding:12px;align-items:flex-start;font-size:14px;color:var(--muted)}
+#bookmark summary{line-height:44px}
+#bookmark p{margin:0 0 8px}
+#bookmark .round{color:inherit}
+#work:is([hidden],.selecting,.short)~#bookmark,#work:has(#pausedHint:not([hidden]))~#bookmark{display:none}
+#incomingName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--ink)}
 #receipts span+span{flex:none;font-size:12px}
 .receive{grid-template-columns:minmax(0,1fr)}
 #incomingSize{margin-top:8px}

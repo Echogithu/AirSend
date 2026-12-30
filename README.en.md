@@ -23,7 +23,7 @@ Download the latest Windows version from [GitHub Releases](https://github.com/Ec
 ### Pair your phone
 
 1. Connect your phone and PC to the same Wi-Fi network. Your PC can also connect to the same router by Ethernet.
-2. Open AirSend on your PC. Scan the QR code with your phone’s camera and open the link in your browser.
+2. Open AirSend on your PC. Scan the QR code with your phone’s camera or WeChat.
 3. Check the network name on your PC. Click **Allow pairing** only if you started the request and the four digits match on both screens.
 
 For everyday use, select **Remember this device on this network for 90 days** and bookmark the page or add it to your phone’s home screen. Leave it unchecked for one session of up to 8 hours. The session ends if you quit AirSend or switch networks.
@@ -37,7 +37,8 @@ Phone input and Windows paste shown side by side. Dictation and the receiving fi
 - **Paste on PC** puts text where your cursor is. Click a text field on your PC. Type or use your phone keyboard’s dictation feature, then check the app name before you paste. AirSend won’t press Enter for you.
 - **Copy to PC** lets you paste later. Press and hold the AirSend text field on your phone, then choose **Paste** to insert text, a link, or a single image. Tap **Copy to PC** to replace the Windows clipboard. Press **Ctrl + V** on your PC when ready.
 - **Photos** lets you paste an image, add a caption and tap **Paste both**, or save the original. The receiving app must support pasting images.
-- **Files** lets you choose files to transfer. Tap **Save to PC**, then click **Open inbox** on your PC to find them.
+- For one photo, **Copy to PC** lets you press **Ctrl + V** in a chat or document to paste the image, or in a folder to paste the original file. Paste within 24 hours. Only **Send original** saves the photo in the inbox.
+- **Files** lets you choose files to transfer. Tap **Send to PC**, then click **Open inbox** on your PC to find them.
 
 <details>
 <summary>More screenshots and file transfer</summary>
@@ -55,9 +56,9 @@ On your PC, you can manage paired devices, open the inbox, or pause transfers. G
 
 ## Common questions
 
-**What if the QR code won’t open?** Check that both devices are on the same network. On your PC, click **Trouble connecting?** and select **IP address**. Scan the new code. If it still fails, open **Settings → Diagnostics**.
+**What if the QR code won’t open?** Check that both devices are on the same network. Scan with your phone camera. If WeChat stalls, type the address under **Trouble connecting?** in your phone browser and enter the code. If it still fails, open **Settings → Diagnostics**.
 
-**Do I need to scan every time?** If you chose to remember your device, run AirSend on the same network and open the bookmark in the same browser. To pair again after switching networks or browsers, or when access expires, click **Add device** on your PC.
+**Do I need to scan every time?** If you chose to remember your device, run AirSend on the same network and open the bookmark in the same browser. To pair again after switching networks or browsers, or when access expires, click **Connect phone** on your PC.
 
 **How much can I send at once?** Paste up to 10 photos or save up to 20 originals (64 MB max per photo). For larger photos, use **Files** to send up to 10 files (1 GB max per file). Keep the phone page open during transfers. If a transfer stops, check the inbox before retrying.
 

@@ -74,17 +74,16 @@ with socket.socket() as blocked:
                 d.wait_for_selector('#qr[src]')
                 png=cv2.imdecode(np.frombuffer(d.locator('#qr').screenshot(),np.uint8),cv2.IMREAD_GRAYSCALE)
                 assert cv2.QRCodeDetector().detectAndDecode(png)[0]==address+'#'+d.inner_text('#code').replace(' ','')
-            verify_qr(named)
+            verify_qr(local)
             d.screenshot(path=str(root/'daily-desk.png'),mask=[d.locator('#qr'),d.locator('#code')])
             expect(d.locator('#address')).to_be_hidden()
             qr_top=d.locator('#qr').bounding_box()['y']
             d.click('#fallback summary')
             expect(d.locator('#address')).to_be_visible()
             assert d.locator('#qr').bounding_box()['y']==qr_top
-            d.click('#direct')
-            verify_qr(local)
-            d.click('#fixed')
-            verify_qr(named)
+            for selector, expected in [('#fixed',named),('#direct',local),('#fixed',named)]:
+                d.click(selector)
+                verify_qr(expected)
             m=browser.new_page(locale='zh-CN',is_mobile=True,has_touch=True,viewport={'width':390,'height':844})
             m.set_default_timeout(9500)
             m.goto(named,timeout=14000)
@@ -135,7 +134,7 @@ with socket.socket() as blocked:
                 assert len(sizes)==6 and sum(sizes)+count==len(r.post_data_buffer)
                 for size in sizes:
                     chunk=r.post_data_buffer[count:count+size]
-                    assert chunk[:4]==b'\x89PNG'
+                    assert chunk==it.photo_batch()[len(packets)%3]['buffer']
                     packets.append(cv2.imdecode(np.frombuffer(chunk,np.uint8),cv2.IMREAD_COLOR).shape[1])
                     count+=size
                 route.abort()
@@ -159,7 +158,7 @@ with socket.socket() as blocked:
             expect(m.locator('#msg')).to_contain_text('已保存 1 张')
             expect(m.locator('#strip button')).to_have_count(2)
             assert m.locator('#strip img').first.get_attribute('alt')=='photo1.jpeg'
-            print('PASS 6 PNG payloads in order, aborted request not replayed, partial original save')
+            print('PASS 6 original PNG/JPEG payloads in order, aborted request not replayed, partial original save')
             m.reload()
             expect(m.locator('#draft')).to_be_visible()
             m.goto(local)

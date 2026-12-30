@@ -185,7 +185,7 @@ func (b *bridge) handler(admin bool) http.Handler {
 				return
 			case "/limits.js":
 				w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-				fmt.Fprintf(w, "const limits=Object.freeze({text:%d,image:%d,file:%d,paste:%d,originals:%d,files:%d})", textLimit, imageLimit, fileLimit, pasteCount, originalCount, fileCount)
+				fmt.Fprintf(w, "const limits=Object.freeze({text:%d,image:%d,file:%d,paste:%d,originals:%d,files:%d,pixels:%d})", textLimit, imageLimit, fileLimit, pasteCount, originalCount, fileCount, pixelLimit)
 				return
 			case "/i18n.js", "/en.js", "/clipboard.js", "/desktop.js", "/attachments.js", "/app.js", "/theme.js", "/style.css", "/icon.png", "/manifest.webmanifest":
 			default:
@@ -228,6 +228,10 @@ func (b *bridge) handler(admin bool) http.Handler {
 		}
 		if admin && cmd == "update" {
 			checkUpdate(w)
+			return
+		}
+		if admin && cmd == "inbox" {
+			b.showInbox(w, input.Text)
 			return
 		}
 		if admin && cmd == "chooseFolder" {
@@ -485,7 +489,7 @@ func (b *bridge) receive(w http.ResponseWriter, r *http.Request, key, cmd string
 		reply(w, 200, object{"msg": msg})
 		return
 	}
-	b.receiveFile(w, r, key)
+	b.receiveFile(w, r, key, copyToPC)
 }
 
 func safeName(name string) (string, error) {

@@ -228,7 +228,13 @@ def check(browser):
     m.unroute('**/api/file?*')
     d.emulate_media(color_scheme='dark')
     expect(d.locator('#receipts')).to_contain_text('资料 9.txt')
+    expect(d.locator('#receipts button')).to_have_count(3)
+    expect(d.locator('#receipts button span:first-of-type')).to_have_text(['资料 9.txt','资料 8.txt','资料 7.txt'])
     capture(d,'received')
+    d.click('#addDevice')
+    expect(d.locator('#qr')).to_be_visible()
+    capture(d,'recent-qr',['#name','#code','#qr','#deviceList'])
+    d.click('#backDevices')
     assert not d.evaluate("document.querySelector('#last').getBoundingClientRect().bottom > document.querySelector('#manage').getBoundingClientRect().top")
     print('PASS 10 files, failed third, manual retry only unsaved files')
     # 在传输开始时通过用户可见的取消按钮中止，避免完成太快。

@@ -31,6 +31,10 @@ function state(text, ok=false) {
 async function call(action, data={}, file=null) {
   const headers = {'X-VoiceDrop':'1'}
   if (file) headers['X-Request-ID']=requestId()
+  if(action==='copyImage'){
+    headers['X-Photo-Name']=encodeURIComponent(data.name)
+    headers['X-Preview-Bytes']=String(data.previewBytes)
+  }
   if(action==='image'){
     headers['X-Window']=data.window
     headers['X-Lock']=data.lock
@@ -54,7 +58,7 @@ async function call(action, data={}, file=null) {
 const requestId=()=>Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
 let busy=false, online=false, polling=false, generation=0, qrCode='', lock='',  lastText=''
 let unconfirmed=false, previousLock='', modeChanged=false
-let fixed=null
+let fixed=false
 let windowStamp='', previewReady=false, pasted=false
 function remember(key,value){try{sessionStorage.setItem(key,value)}catch{}}
 function uncertain(value){
@@ -96,6 +100,13 @@ function controls(){
   const withText=!!draft.value.trim()
   const pastePhotos=previewReady&&!pasted&&photos.length<=limits.paste
   const saveOnly=photos.length>0&&(!previewReady||photos.length>limits.paste)&&!preparing&&!withText
+  const documents=photos.length>0&&!photos.every(picture)
+  show('fileTarget',documents&&!withText)
+  $('fileFolder').toggleAttribute('hidden',!documents||withText)
+  show('current',!documents||withText)
+  show('lock',!documents||withText)
+  $('work').classList.toggle('documents',documents)
+  bindUI(draft,documents?'文字可单独发送':'请输入','placeholder')
   const saveSlot=$(saveOnly?'saveFile':'fileMeta')
   if($('upload').parentNode!==saveSlot){
     saveSlot.append($('upload'))
@@ -103,8 +114,9 @@ function controls(){
   }
   show('textActions',!pastePhotos&&!preparing&&!saveOnly)
   show('fileActions',pastePhotos)
-  show('copyImage',pastePhotos&&photos.length===1&&!withText)
-  $('copyImage').disabled=busy||!online||unconfirmed||!pastePhotos||photos.length!==1||withText
+  const singlePhoto=pastePhotos&&photos.length===1&&!withText
+  show('copyImage',singlePhoto)
+  $('copyImage').disabled=busy||!online||unconfirmed||!singlePhoto
   show('pasteBoth',withText)
   label('send',photos.length&&!pasted?'只贴文字':'直接粘贴')
   label('pasteImage',withText?'只贴图片':'粘贴图片')
@@ -143,6 +155,7 @@ function dismissGuide(){
 }
 function pairing(pin=''){
   show('reconnect',false)
+  show('pausedHint',false)
   show('lanWarning',location.protocol==='http:')
   online=false
   show('work',false);show('pair',true);show('codeBox',!pin)
@@ -167,6 +180,7 @@ async function refresh(){
     if(!unconfirmed&&!$('pair').hidden)note('')
     show('pair',false);show('work',true)
     show('firstSend',!guided&&!s.paused)
+    show('pausedHint',!!s.paused)
     online=!s.paused
     state(s.paused?'接收已暂停':'已连接',online)
     label('host',s.name||'')
@@ -186,7 +200,7 @@ async function refresh(){
     if(e.status===401&&!desk){if($('historyPanel').open)$('historyPanel').close();pairing();return}
     online=false;state('正在重连…');controls()
     if(!desk){
-      show('reconnect',true)
+      show('pausedHint',false);show('reconnect',true)
       label('networkHint',navigator.onLine?'请确认电脑上的轻送已打开，两台设备连在同一网络。':'手机已离线，请连回电脑所在的 Wi-Fi。')
     }
   }finally{
@@ -209,7 +223,7 @@ async function act(action,data={},file=null){
         note('文字超过 128 KB，请缩短后再粘贴',true);return
       }
       note('正在准备图片…')
-      file=await packImages(data)
+      file=action==='copyImage'?await packCopy(file,data):await packImages(data)
     }
     if(transfer) {remember('unknown','1');note(action==='image'?(data.text?'正在粘贴图文…':'正在粘贴图片…'):action==='copyImage'?'正在复制图片…':file?'正在发送文件…':'正在发送…')}
     requested=true
@@ -241,9 +255,10 @@ async function act(action,data={},file=null){
       pasted=true
       attachmentActions()
     }else if(file)finishPhotos()
-    if(action!=='pair')note((action==='copy'||action==='copyImage')?'已复制到电脑，按 Ctrl + V 粘贴':action==='send'?'已请求粘贴，请查看电脑':s.msg||'',false,action)
+    if(s.copyFailed)note(s.msg,true)
+    else if(action!=='pair')note(action==='copy'?'已复制到电脑，按 Ctrl + V 粘贴':action==='send'?'已请求粘贴，请查看电脑':s.msg||'',false,action)
   }catch(e){
-    if(!requested){note(e.message?.includes('64 MB')?e.message:'无法转换图片，请改用保存原图',true);return}
+    if(!requested){note(e.message?.includes('64 MB')?e.message:'无法转换图片，请改用发送原图',true);return}
     if(transfer&&(!e.status||e.status===502))uncertain(true)
     const prefix=e.prefix||''
     note(prefix+(e.status||action==='saveFiles'?e.message:(transfer?'结果未知，请先核对电脑。不会自动重发。':'连接中断，请检查电脑接收端')),true)
@@ -274,7 +289,7 @@ window.addEventListener('offline',()=>{
   if(!desk){
     if(!busy)generation++
     online=false
-    show('reconnect',true)
+    show('pausedHint',false);show('reconnect',true)
     label('networkHint','手机已离线，请连回电脑所在的 Wi-Fi。')
     state('正在重连…')
     controls()
@@ -287,12 +302,23 @@ if(desk){
     else refresh()
   }
   setupDesk()
-  for(const cmd of ['approve','deny','pause','inbox','exit'])$(cmd).onclick=()=>{
+  for(const cmd of ['approve','deny','pause','exit'])$(cmd).onclick=()=>{
     act(cmd,{code:$('pin').textContent,id:$('pin').dataset.request,temporary:!$('trusted').checked})
   }
   refresh()
 }else{
   try{guided=localStorage.getItem('firstSendDone')==='1'}catch{}
+  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches
+  let bookmarked=false
+  try{bookmarked=localStorage.getItem('bookmarkDismissed')==='1'}catch{}
+  show('bookmark',!standalone&&!bookmarked)
+  label('bookmarkTip',/iPhone|iPad|iPod/.test(navigator.userAgent)?
+    '在 Safari 点分享，选择「添加到主屏幕」或「添加书签」。':
+    '在手机浏览器菜单中选择「添加到主屏幕」或「收藏」。')
+  $('dismissBookmark').onclick=()=>{
+    show('bookmark',false)
+    try{localStorage.setItem('bookmarkDismissed','1')}catch{}
+  }
   $('skipGuide').onclick=dismissGuide
   $('info').onclick=()=>$('help').showModal()
   $('digits').oninput=()=>{

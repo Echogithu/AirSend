@@ -17,6 +17,7 @@
 | --- | --- |
 | Phone browser | Pairing cookie, preferences, onboarding state, draft and up to five recent sent texts in the tab. Use **Recent text → Clear history**. Revoke the device on the PC before clearing site data. |
 | Windows data folder | Usually `%LOCALAPPDATA%\AirSend`. Older installations may use `%LOCALAPPDATA%\VoiceDrop`. `devices.json` stores grant and network digests and expiration times. `settings.json` stores preferences, device names and legacy network information. The optional HTTPS file `receiver.pem` contains a private key. Do not share these files. |
+| Photo clipboard | **Copy to PC** caches the original in `Clipboard` under the data folder for folder pastes. AirSend removes copies at least 24 hours old on startup and hourly while running. |
 | Inbox | The default is `Inbox` in the data folder. **Open inbox** shows the current location. Changing folders or uninstalling does not remove received files. |
 
 Before retiring a PC, back up the inbox, disable startup, unpair all devices and quit. Check the actual storage locations before removing remaining data.

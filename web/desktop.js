@@ -65,7 +65,7 @@ function deskHome(s){
       button.onclick=()=>editDevice(device)
       $('deviceList').append(button)
     }
-    label('deviceHelp',devices.some(d=>d.Online)?'点设备可改名或解除配对。':'在手机打开已收藏的页面，或点「添加设备」重新扫码。')
+    label('deviceHelp',devices.some(d=>d.Online)?'点设备可改名或解除配对。':'在手机打开已收藏的页面，或点「手机扫码连接」重新扫码。')
   }
   if(s.transfer){
     const t=s.transfer
@@ -85,12 +85,15 @@ function deskHome(s){
       list.append(empty)
     }
     for(const file of s.recent||[]){
-      const row=document.createElement('div'),name=document.createElement('span'),size=document.createElement('span')
+      const row=document.createElement('button'),name=document.createElement('span'),size=document.createElement('span')
       name.textContent=file.Name
       name.title=file.Name
       size.textContent=sizeLabel(file.Size)
-      row.className='row'
-      row.append(name,size)
+      row.className='row plain'
+      bindUI(row,'在收件夹中定位','title')
+      row.onclick=()=>openInbox(file.Name)
+      const icon=$('inbox').querySelector('svg').cloneNode(true)
+      row.append(icon,name,size)
       list.append(row)
     }
   }
@@ -107,15 +110,15 @@ function editDevice(device){
 async function adminCommand(cmd,data={},panel=null){
   if(busy||exited)return
   busy=true;generation++;controls()
-  const msg=panel==='devicePanel'?'deviceMessage':'settingMessage'
+  const msg=panel==='inboxResult'?'inboxNote':panel==='devicePanel'?'deviceMessage':'settingMessage'
   if(panel)label(msg,'')
   try{
     const result=await call(cmd,data)
-    if(panel&&cmd!=='preferences'&&cmd!=='startupApps')$(panel).close()
+    if(panel&&$(panel).open&&cmd!=='preferences'&&cmd!=='startupApps')$(panel).close()
     return result
   }catch(e){
     const text=e.status?e.message:'连接中断，请检查电脑上的轻送'
-    if(panel&&$(panel).open)label(msg,text)
+    if(panel==='inboxResult'||(panel&&$(panel).open))label(msg,text)
     else note(text,true)
   }finally{
     busy=false;controls()
@@ -178,7 +181,24 @@ async function support(action){
   }
 }
 let supportRequest=0
+let inboxTimer
+async function openInbox(name=''){
+  if(busy||exited)return
+  clearTimeout(inboxTimer)
+  show('inboxResult',false)
+  $('inbox').setAttribute('aria-busy','true')
+  try{
+    const result=await adminCommand('inbox',{text:name},'inboxResult')
+    if(result?.foreground)return
+    if(result)label('inboxNote','没看到窗口？请点任务栏的文件夹图标。')
+    userText($('inboxPath'),result?.inbox||lastInbox)
+    show('inboxResult',true)
+    inboxTimer=setTimeout(()=>show('inboxResult',false),10000)
+  }finally{$('inbox').removeAttribute('aria-busy')}
+}
+let lastInbox=''
 function setupDesk(){
+  $('inbox').onclick=()=>openInbox()
   $('diagnose').onclick=$('offlineHelp').onclick=()=>support('diagnose')
   $('update').onclick=()=>support('update')
   $('alternate').onclick=()=>{
@@ -198,7 +218,7 @@ function setupDesk(){
     if(await adminCommand('openAtLogin',{enable}))setLaunch(enable)
   }
   $('backDevices').onclick=()=>{adding=false;viewingDevices=true;refresh()}
-  $('addDevice').onclick=()=>{adding=true;refresh()}
+  $('addDevice').onclick=()=>{adding=true;$('direct').click()}
   $('stopFile').onclick=()=>adminCommand('stopFile',{id:transferID})
   $('settings').onclick=$('manage').onclick=openSettings
   $('browse').onclick=async()=>{
@@ -239,19 +259,19 @@ function setupDesk(){
 }
 async function desktop(s){
   const pairingView=deskHome(s)
+  lastInbox=s.inbox
   show('qrBox',s.valid)
   label('connectTitle',s.valid?'用手机扫码':s.networkState==='port'?'接收端口不可用':'等待网络')
-  label('network',s.valid?'手机和电脑需连接同一个网络':s.notice||'网络恢复后自动重连')
+  label('network',s.valid?'相机或微信均可，请连接同一个网络':s.notice||'网络恢复后自动重连')
   label('name',s.name||'Windows')
   show('entry',s.valid&&!!s.alias)
   show('request',s.valid&&!!s.pending)
   $('inbox').classList.toggle('primary',s.valid&&!s.pending)
-  if(fixed===null&&s.valid)fixed=!!s.alias
   const useName=fixed&&!!s.alias
   $('fixed').setAttribute('aria-pressed',String(useName))
   $('direct').setAttribute('aria-pressed',String(!useName))
   const address=useName?'http://'+s.alias+'/':s.url
-  label('guide',useName?'打不开？切换到备用地址，再扫一次。':'也可以在手机浏览器里输入上面的网址。')
+  label('guide',useName?'打不开？切回数字地址再扫。换地址可能需要重新配对。':'微信打不开？请用手机相机扫码，或在浏览器输入上面的网址和配对码。')
   listening=s.valid
   state(s.paused?'已暂停':'正在接收',!s.paused)
   label('pause',s.paused?'恢复接收':'暂停接收')

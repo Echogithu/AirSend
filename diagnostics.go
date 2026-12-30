@@ -44,9 +44,9 @@ func (b *bridge) diagnose(w http.ResponseWriter, r *http.Request) {
 			ctx, cancel := context.WithTimeout(r.Context(), time.Second)
 			defer cancel()
 			resolved, _ := net.DefaultResolver.LookupHost(ctx, host)
-			result["alias"] = "电脑未解析到当前地址，请试备用二维码。"
+			result["alias"] = "电脑名称无法解析，请用数字地址扫码。"
 			if slices.Contains(resolved, ip) {
-				result["alias"] = "本机可解析。手机打不开时可试备用二维码。"
+				result["alias"] = "电脑名称可用。手机打不开时请用数字地址。"
 			}
 		}
 		conn, err := net.DialTimeout("tcp4", addr, time.Second)
