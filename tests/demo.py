@@ -1,85 +1,175 @@
-"""为 README 录制隔离版本。配对、文件传输和收件均用真实服务，仅替换前台应用名称。"""
+"""Capture both README languages with an isolated receiver. No live clipboard, pairing data or microphone."""
 from io import BytesIO
-from pathlib import Path
+
 from PIL import Image
 from playwright.sync_api import expect, sync_playwright
+
 import receiver
 from phase1 import pair
+from paste_demo import record
 
-out = receiver.repo / 'docs' / 'media'
-out.mkdir(exist_ok=True)
-frames, delays = [], []
+MEDIA = receiver.repo / 'docs' / 'media'
 
 
-def frame(delay):
-    m.wait_for_timeout(550)
-    assert m.inner_text('#host') == '书房电脑'
-    assert m.inner_text('#current') == '粘贴到 记事本'
-    assert m.locator('#work').is_visible()
-    frames.append(Image.open(BytesIO(m.screenshot(scale='css'))))
-    delays.append(delay)
+def screenshot(page, clip=None):
+    return Image.open(BytesIO(page.screenshot(scale='css', clip=clip))).convert('RGB')
+
+
+def save_demo(path, frames):
+    images, times = zip(*frames)
+    images[0].save(path, save_all=True, append_images=images[1:], duration=times, loop=0)
+    print('PASS', path.name, len(images), 'frames', sum(times), 'ms')
 
 
 def anonymous(route):
     response = route.fetch()
     data = response.json()
-    if response.status == 200:
-        data['app'] = 'notepad'
+    if response.ok:
+        data.update(app='notepad', window='preview')
     route.fulfill(response=response, json=data)
 
 
-with receiver.running(), sync_playwright() as pw:
-    browser = pw.chromium.launch(channel='msedge', headless=True)
-    d = browser.new_page(locale='zh-CN',viewport={'width': 1060, 'height': 710}, color_scheme='light')
-    m = browser.new_page(locale='zh-CN',viewport={'width': 390, 'height': 740}, is_mobile=True,
+def record_files(browser, en, out):
+    locale = 'en-US' if en else 'zh-CN'
+    pc = 'Home PC' if en else '书房电脑'
+    phone = 'My phone' if en else '我的手机'
+    text = 'Saturday at 9:30. Meet at the west gate.' if en else '周六上午 9:30，公园西门见。'
+    d = browser.new_page(locale=locale, viewport={'width': 968, 'height': 710}, color_scheme='light')
+    m = browser.new_page(locale=locale, viewport={'width': 390, 'height': 710}, is_mobile=True,
                          has_touch=True, color_scheme='dark')
+    errors = []
+    for page in (d, m):
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.set_default_timeout(8000)
     m.route('**/api/status', anonymous)
     d.goto(receiver.pc)
     d.click('#settings')
-    d.fill('#computerName', '书房电脑')
+    d.fill('#computerName', pc)
     d.click('#saveSettings')
-    expect(d.locator('#name')).to_have_text('书房电脑')
+    expect(d.locator('#name')).to_have_text(pc)
     pair(d, m)
     d.click('#deviceList button')
-    d.fill('#deviceName', '我的手机')
+    d.fill('#deviceName', phone)
     d.click('#deviceForm button')
-    expect(d.locator('#deviceList')).to_contain_text('我的手机')
-    frame(2800)
+    expect(d.locator('#recipient')).to_have_text(phone)
     m.tap('#skipGuide')
-    frame(1400)
-    files = [{'name': name+'.txt', 'mimeType':'text/plain', 'buffer': text.encode()}
-             for name, text in [('周末采购清单','面包、牛奶、苹果'),('露营装备','帐篷、睡袋、手电'),('阅读笔记','读到第三章')]]
+    if m.is_visible('#dismissBookmark'):
+        m.tap('#dismissBookmark')
+    expect(m.locator('#current')).to_have_text('Paste in Notepad' if en else '粘贴到 记事本')
+    d.mouse.move(1, 1)
+
+    def ready():
+        m.wait_for_timeout(550)
+        assert m.inner_text('#host') == pc and d.inner_text('#name') == pc
+        assert m.inner_text('#current') == ('Paste in Notepad' if en else '粘贴到 记事本')
+        assert d.inner_text('#recipient') == phone and d.locator('#connect').is_hidden()
+        assert m.is_visible('#work') and not d.is_visible('#request')
+        for page in (d, m):
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if en:
+                assert not any('\u4e00' <= c <= '\u9fff' for c in page.inner_text('body')), page.inner_text('body')
+
+    files = [('Picnic list', 'Tea, fruit, sandwiches'), ('Trail notes', 'Follow the river'),
+             ('Draft', 'Revise later')] if en else [
+             ('野餐清单', '茶、水果、三明治'), ('徒步路线', '沿着河边走'), ('草稿', '待修改')]
+    uploads = [dict(name=name+'.txt', mimeType='text/plain', buffer=content.encode())
+               for name, content in files]
+    frames = []
+
+    def mobile_frame(ms):
+        ready()
+        frames.append((screenshot(m), ms))
+
+    mobile_frame(1300)
     with m.expect_file_chooser() as chooser:
         m.tap('#file')
-    chooser.value.set_files(files)
+    chooser.value.set_files(uploads)
     expect(m.locator('#queue button')).to_have_count(3)
-    frame(2900)
+    mobile_frame(1800)
     m.locator('#queue button').last.tap()
     expect(m.locator('#queue button')).to_have_count(2)
-    frame(2400)
+    mobile_frame(1700)
     m.tap('#upload')
-    expect(m.locator('#msg')).to_contain_text('已保存 2 个文件')
-    frame(2800)
-    expect(d.locator('#receipts')).to_contain_text('周末采购清单')
-    for file in files[:2]:
-        assert (receiver.run/'Inbox'/file['name']).read_bytes() == file['buffer']
-    assert not (receiver.run/'Inbox'/files[2]['name']).exists()
-    expect(d.locator('#last')).to_be_empty(timeout=5000)
-    expect(d.locator('#connect')).to_be_hidden()
-    expect(d.locator('#name')).to_have_text('书房电脑')
-    expect(d.locator('#deviceList button strong')).to_have_text('我的手机')
-    d.mouse.move(1, 1)
-    d.wait_for_timeout(600)
-    d.screenshot(path=out/'desktop.png')
+    expect(m.locator('#msg')).to_contain_text('Saved 2 files' if en else '已保存 2 个文件')
+    mobile_frame(2400)
+    expect(d.locator('#receipts')).to_contain_text(uploads[0]['name'])
+    inbox = receiver.run / 'Inbox'
+    for file in uploads[:2]:
+        assert (inbox / file['name']).read_bytes() == file['buffer']
+    assert not (inbox / uploads[2]['name']).exists()
+    save_demo(out / 'send.gif', frames)
+    expect(d.locator('#last')).to_be_empty()
+    expect(m.locator('#msg')).to_be_empty()
     m.emulate_media(color_scheme='light')
-    m.fill('#draft', '采购清单发到电脑了。')
-    frame(3200)
+    m.fill('#draft', 'I’ll bring the sandwiches.' if en else '三明治我来准备。')
+    m.locator('#draft').blur()
+    ready()
     m.screenshot(path=out/'phone.png', scale='css')
-    frames[0].save(out/'send.gif',save_all=True,append_images=frames[1:],duration=delays,loop=0)
-    assert 15000 <= sum(delays) <= 30000
-    print('PASS real loopback transfer, bytes verified, demo',sum(delays),'ms')
-    d.click('#settings')
-    d.click('#update')
-    expect(d.locator('#supportNote')).not_to_contain_text('正在检查',timeout=7000)
-    print('Manual update result:',d.inner_text('#supportNote'))
-    browser.close()
+    m.fill('#draft', '')
+    m.locator('#draft').blur()
+    m.emulate_media(color_scheme='dark')
+
+    # Use a real, locally generated PDF so the downloaded bytes can be verified.
+    pdf = receiver.run / ('Weekend plan.pdf' if en else '周末计划.pdf')
+    sample = browser.new_page()
+    sample.set_content('<meta charset="utf-8"><h1>'+pdf.stem+'</h1><p>'+text+'</p>')
+    sample.pdf(path=pdf)
+    sample.close()
+    frames = []
+
+    def both(ms):
+        ready()
+        left = screenshot(d, dict(x=0, y=0, width=484, height=710))
+        frame = Image.new('RGB', (874, 710))
+        frame.paste(left, (0, 0))
+        frame.paste(screenshot(m), (484, 0))
+        frames.append((frame, ms))
+
+    d.fill('#outText', text)
+    both(1600)
+    cdp = d.context.new_cdp_session(d)
+    box = d.locator('#outText').bounding_box()
+    drag = dict(x=box['x']+50, y=box['y']+25,
+                data=dict(items=[], files=[str(pdf)], dragOperationsMask=1))
+    for event in ('dragEnter', 'dragOver', 'drop'):
+        cdp.send('Input.dispatchDragEvent', dict(type=event, **drag))
+        if event == 'dragOver':
+            expect(d.locator('#dropHint')).to_be_visible()
+            both(950)
+    expect(d.locator('.outFile')).to_contain_text(pdf.name)
+    both(1800)
+    d.screenshot(path=out/'desktop.png', scale='css')
+    d.click('#sendPhone')
+    expect(m.locator('#outNotice')).to_be_visible()
+    expect(d.locator('#outPending')).to_be_visible()
+    both(1650)
+    m.tap('#outNotice')
+    expect(m.locator('#inboxText')).to_have_text(text)
+    expect(m.locator('#inboxFiles a')).to_be_visible()
+    expect(d.locator('#outState')).to_have_text('Opened on phone' if en else '手机已查看')
+    both(2200)
+    with m.expect_download() as download:
+        m.tap('#inboxFiles a')
+    assert download.value.path().read_bytes() == pdf.read_bytes()
+    expect(m.locator('#getNote')).to_have_text('Transfer complete' if en else '传输完成')
+    expect(d.locator('#outText')).to_have_value('')
+    both(2400)
+    save_demo(out / 'to-phone.gif', frames)
+    assert not errors, errors
+    print('PASS', locale, 'both directions, exact bytes and draft reset')
+
+
+if __name__ == '__main__':
+    base = receiver.run
+    for en in (False, True):
+        out = MEDIA / 'en' if en else MEDIA
+        out.mkdir(parents=True, exist_ok=True)
+        receiver.run = base / ('en' if en else 'zh')
+        with receiver.running(), sync_playwright() as pw:
+            browser = pw.chromium.launch(channel='msedge', args=['--no-proxy-server'])
+            try:
+                record_files(browser, en, out)
+            finally:
+                browser.close()
+        receiver.run = receiver.run / 'paste'
+        record(False, en=en, output=out/'paste-preview.gif')

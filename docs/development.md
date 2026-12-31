@@ -7,15 +7,25 @@
 ```powershell
 go version
 go mod verify
-./build.ps1 -Package
+./build.ps1
 ```
 
-内测版 0.3.0-beta.7 使用 Go 1.27.5 验证。若本机默认 Go 较旧，可在当前 PowerShell 会话中设置 `$env:GOTOOLCHAIN = "go1.27.5"` 再执行上述命令。第一次构建需要下载 Go 依赖。网页直接编入程序，无需 Node.js。省略 `-Package` 时只构建程序。
+内测版 0.5.0-beta.2 使用 Go 1.27.5 验证。若本机默认 Go 较旧，可在当前 PowerShell 会话中设置 `$env:GOTOOLCHAIN = "go1.27.5"` 再执行上述命令。第一次构建需要下载 Go 依赖。网页直接编入程序，无需 Node.js。默认只构建本地测试程序。
 
 | 输出 | 用途 |
 | --- | --- |
 | `dist/轻送 AirSend.exe` | 本地测试入口。先从托盘退出已运行的轻送，再双击此文件。到「接收设置」核对版本并刷新手机页面。 |
-| `dist/AirSend-Portable.zip` | 分发给用户。包含程序、`先看这里.txt`、`LICENSE` 和 `THIRD-PARTY.txt`。 |
+| `dist/v<版本>/AirSend-Portable.zip` | 便携包。包含程序、`先看这里.txt`、`LICENSE` 和 `THIRD-PARTY.txt`。 |
+| `dist/v<版本>/AirSend-Setup.exe` | 给用户安装或更新。日常使用从桌面快捷方式启动。 |
+| `dist/v<版本>/SHA256SUMS.txt` | 安装包与便携包的 SHA-256 校验值。 |
+
+## 本地版本管理
+
+- 用 `./build.ps1 -Package` 生成便携包。需要安装包时用下方 `-Installer` 命令，两种包一起生成。已有安装包的版本请用 `-Installer` 重建，避免校验值过期。
+- 打包成功后，脚本按 `settings.go` 的版本写入 `dist/v<版本>/`，同步更新 `dist/轻送 AirSend.exe`。脚本不会退出运行中的程序或更新本机安装版。
+- 本地打包按更新日志从新到旧保留最近两个完整版本。更早的版本先列清单，输入 `y` 才送入 Windows 回收站。直接回车或非交互运行均保留。只看清单用 `./scripts/trim-releases.ps1 -Preview`，单独清理时去掉 `-Preview`。
+- 清理限于 `dist` 下的标准版本目录。跳过含额外文件、子目录、链接或缺失产物的目录。归档、备份、安装目录和用户数据不参与。
+- 临时打包可用 `./build.ps1 -Package -OutputDir .checks/dev`。自定义输出目录（当前版本目录除外）、沙盒和 GitHub Actions 不触发同步或清理。GitHub Actions 仍从 `dist` 根目录收集三个发行文件。
 
 ## 安装包
 
@@ -31,6 +41,11 @@ python -B tests/installer.py .checks/setup
 分发文件为 AirSend-Setup.exe、AirSend-Portable.zip、SHA256SUMS.txt。测试构建禁用系统快捷方式、启动注册和卸载项写入，使用独立的 19885、19886 回环端口。不要分发测试安装包。
 
 工作流检查主分支、拉取请求和版本标签，也可手动运行。只有推送与源码版本一致的 v 开头标签，才会在检查通过后生成 Release 草稿。发布前由维护者人工复核签名状态、校验值和内测结果。
+
+## 双向传输检查
+
+- 用当前测试程序运行 `python -B tests/phase2.py`，需要 Edge 和 Playwright WebKit。覆盖真实回环配对、混合发送、原件下载、设备隔离与撤回。使用测试浏览器模拟无法访问剪贴板的情况。
+- `go test -race -run TestDailyOutbox ./...` 覆盖权限、生命周期与附件清理。设置环境变量 `AIRSEND_LARGE_TEST=1` 后运行 `go test -count=1 -run 'Test(OutboxGiB|StreamGiB)$' ./...` 可验证两种方向的 1 GiB 传输，需要足够的临时磁盘空间。
 
 ## 代码位置
 
@@ -98,4 +113,4 @@ python -B tests/beta5.py
 
 已有设备沿用原数据目录、浏览器 Cookie 和通信请求头。修改这些标识前先验证旧设备能否继续连接。
 
-如需重录 README 示例，在测试环境另装 Pillow，运行 python -B tests/demo.py。它会更新 docs/media 中的示例图和动图，使用模拟应用名保护桌面隐私，并手动触发一次公开版本查询。提交前逐张检查，确保没有真实设备名或配对信息。
+重录中英文 README 素材前，设置 `AIRSEND_TEST_EXE` 并安装 Pillow。运行 `python -B tests/demo.py` 会在隔离的接收端和无头 Edge 中录制双向传输，逐字节核对收到的文件，并生成带有模拟标识的听写与粘贴示意。中文素材写入 `docs/media/`，英文素材写入 `docs/media/en/`。脚本使用示例设备名和应用名，无需操作日常桌面、剪贴板或麦克风。提交前逐帧确认没有真实设备名、地址或配对信息。

@@ -1,79 +1,108 @@
 <p align="center"><img src="web/icon.png" alt="" width="64" height="64"></p>
-<h1 align="center">轻送 AirSend</h1>
-<p align="center"><strong>Dictate on your phone. Paste into the active Windows app.</strong></p>
-<p align="center">Send photos and files, too. Scan to pair in your browser. No phone app required.</p>
+<h1 align="center">AirSend</h1>
+<p align="center"><strong>Share text, photos, and files between your phone and Windows PC.</strong></p>
+<p align="center">Scan a QR code to connect over your local network. No phone app or account required.</p>
+<p align="center"><a href="#get-started">Get started</a> · <a href="docs/usage.en.md">User guide</a> · <a href="README.md">简体中文</a></p>
 
-- **Dictate a message.** Click a chat box on your PC. Dictate on your phone, review the text, then tap **Paste on PC**.
-- **Paste a screenshot with a caption.** Pick a photo, add a note, and paste both into a chat or document on your PC.
-- **Transfer files.** Save original photos, PDFs, and other files from your phone to your PC.
+- **Phone → PC** — Dictate a message and paste it into a chat on Windows, or send original photos and files.
+- **PC → Phone** — Drop a file into the text box and send it with a note. Copy the text or download the file on your phone.
 
-**Phone browser → Windows x64** only. Mac support and PC-to-phone transfers are planned.
-
-[Get started](#get-started) · [User guide](docs/usage.en.md) · [Changelog (Chinese)](CHANGELOG.md) · [简体中文](README.md)
+<p align="center"><img src="docs/media/en/to-phone.gif" width="780" alt="Sending a meeting time and a PDF from Windows, then downloading the PDF from the phone inbox"></p>
 
 ## Get started
 
-Download the latest Windows version from [GitHub Releases](https://github.com/Echogithu/AirSend/releases).
+**v0.5 private beta · Windows x64** — [GitHub Releases](https://github.com/Echogithu/AirSend/releases)
 
-- **Portable** — Extract `AirSend-Portable.zip` and double-click `轻送 AirSend.exe`. No installation required.
-- **Installer** — Run `AirSend-Setup.exe`. You can add a desktop shortcut and start AirSend when you sign in.
+Choose one Windows package. Your phone only needs a browser.
 
-> Use AirSend only on a trusted home network. The default connection is unencrypted. Avoid public Wi-Fi and never send passwords, ID documents, or private files.
+- **Try it out** — Extract `AirSend-Portable.zip` and double-click `轻送 AirSend.exe`.
+- **Use it every day** — Run `AirSend-Setup.exe` to add a desktop shortcut or start AirSend when you sign in.
 
-### Pair your phone
+> The default connection is unencrypted. Use AirSend only on a trusted home network. Avoid public Wi-Fi and never send passwords, ID documents, or private files.
 
-1. Connect your phone and PC to the same Wi-Fi network. Your PC can also connect to the same router by Ethernet.
+1. Connect both devices to the same Wi-Fi network. Your PC can also use Ethernet on the same router.
 2. Open AirSend on your PC. Scan the QR code with your phone’s camera or WeChat.
 3. Check the network name on your PC. Click **Allow pairing** only if you started the request and the four digits match on both screens.
 
-For everyday use, select **Remember this device on this network for 90 days** and bookmark the page or add it to your phone’s home screen. Leave it unchecked for one session of up to 8 hours. The session ends if you quit AirSend or switch networks.
+For regular use, select **Remember this device on this network for 90 days**. Bookmark the page or add it to your phone’s home screen. Next time, open AirSend on the same network and use your bookmark.
 
-## Which button should I use?
+## From your phone to your PC
 
-<p align="center"><img src="docs/media/paste-preview.gif" alt="Dictate on the phone, review, then tap Paste on PC" width="780"></p>
+**Want to dictate a chat message?** Click the chat box on your PC. Tap the microphone on your phone’s keyboard and speak. Check the text and the app name, then tap **Paste on PC**. AirSend won’t press Enter for you.
 
-Phone input and Windows paste shown side by side. Dictation and the receiving field are simulated.
+<p align="center"><img src="docs/media/en/paste-preview.gif" width="780" alt="Reviewing a message and tapping Paste on PC. Dictation and the Windows paste are simulated."></p>
 
-- **Paste on PC** puts text where your cursor is. Click a text field on your PC. Type or use your phone keyboard’s dictation feature, then check the app name before you paste. AirSend won’t press Enter for you.
-- **Copy to PC** lets you paste later. Press and hold the AirSend text field on your phone, then choose **Paste** to insert text, a link, or a single image. Tap **Copy to PC** to replace the Windows clipboard. Press **Ctrl + V** on your PC when ready.
-- **Photos** lets you paste an image, add a caption and tap **Paste both**, or save the original. The receiving app must support pasting images.
-- For one photo, **Copy to PC** lets you press **Ctrl + V** in a chat or document to paste the image, or in a folder to paste the original file. Paste within 24 hours. Only **Send original** saves the photo in the inbox.
-- **Files** lets you choose files to transfer. Tap **Send to PC**, then click **Open inbox** on your PC to find them.
+| What you want to do | On your phone |
+| --- | --- |
+| Paste later | Tap **Copy to PC** to replace the contents of the Windows clipboard. Press **Ctrl + V** on your PC when ready. |
+| Paste a screenshot and caption | Tap **Photos**, select the image, type a caption, and tap **Paste both**. The app must accept pasted images. |
+| Save original photos | Tap **Photos**, select your pictures, then tap **Send original** or **Send all originals**. |
+| Send a PDF, video, or other file | Tap **Files**, select files, then tap **Send to PC**. Click **Open inbox** on your PC to find them. |
+
+**Copy or save?** With one photo selected, **Copy to PC** lets you press **Ctrl + V** in a chat to paste the image or in a folder to paste the original file. Paste within 24 hours. The photo stays out of your inbox. **Send original** saves the file exactly as your browser supplied it.
 
 <details>
-<summary>More screenshots and file transfer</summary>
+<summary>See the phone interface and a multi-file transfer</summary>
 
 <p align="center">
-  <img src="docs/media/phone.png" width="38%" alt="AirSend on a phone with text ready to paste into Notepad">
-  <img src="docs/media/send.gif" width="38%" alt="Choosing files on a phone, removing one, and saving the rest to a PC">
+  <img src="docs/media/en/phone.png" width="42%" alt="A message ready to paste into Notepad">
+  <img src="docs/media/en/send.gif" width="42%" alt="Selecting three files, removing a draft, and sending the other two files to the PC">
 </p>
 
-<p align="center"><img src="docs/media/desktop.png" alt="Paired devices and recently received files on Windows" width="820"></p>
+</details>
 
-On your PC, you can manage paired devices, open the inbox, or pause transfers. Go to **Settings** to change where files are saved.
+## From your PC to your phone
+
+1. Keep the AirSend page open on your phone. If several phones are online, choose the recipient on your PC.
+2. In **Send to phone**, type a note, press **Ctrl + V** to paste a screenshot, or drag files into the box. Click **Send** or press **Ctrl + Enter** to send everything together.
+3. Tap the notification on your phone or open **Phone inbox** at the top right. Pending transfers expire after 10 minutes.
+
+| What you want to do | In the phone inbox |
+| --- | --- |
+| Copy text | Tap **Copy text**. If the browser blocks it, touch and hold the text and choose **Copy**. |
+| Save to Photos | Touch and hold the image and choose the save option. For photos only, tap **Done saving** when finished. |
+| Download original files | Tap **Download original** or **Download file**. For multiple files, choose **Download as ZIP**. |
+
+**Where did the download go?** On iPhone, look in **Files → Downloads** for Safari downloads. Images don’t automatically appear in Photos. On other phones, check **Downloads** in your file manager.
+
+<details>
+<summary>See the Windows composer, paired devices, and recently received files</summary>
+
+<p align="center"><img src="docs/media/en/desktop.png" width="820" alt="Send to phone and My devices on the left, recently received files and Open inbox on the right"></p>
 
 </details>
 
 ## Common questions
 
-**What if the QR code won’t open?** Check that both devices are on the same network. Scan with your phone camera. If WeChat stalls, type the address under **Trouble connecting?** in your phone browser and enter the code. If it still fails, open **Settings → Diagnostics**.
+**What if scanning doesn’t work?** If WeChat stalls, try your phone’s camera. On the PC, you can also open **Trouble connecting?** and select **IP address**. Type the displayed URL into your phone browser and enter the eight-digit pairing code. If that fails, open **Settings → Diagnostics** on the PC.
 
-**Do I need to scan every time?** If you chose to remember your device, run AirSend on the same network and open the bookmark in the same browser. To pair again after switching networks or browsers, or when access expires, click **Connect phone** on your PC.
+**How do I get back after closing the page?** Double-click AirSend on your PC. On your phone, open your bookmark or scan again using **Connect phone** on the PC. To stop AirSend completely, choose **Quit AirSend** from the Windows system tray.
 
-**How much can I send at once?** Paste up to 10 photos or save up to 20 originals (64 MB max per photo). For larger photos, use **Files** to send up to 10 files (1 GB max per file). Keep the phone page open during transfers. If a transfer stops, check the inbox before retrying.
+**How much can I send at once?**
 
-**Does closing the PC browser stop AirSend?** AirSend keeps running in the background. Double-click the program to reopen the page, or choose **Quit AirSend** from the Windows system tray to stop it.
+| Direction | Limit per transfer |
+| --- | --- |
+| Phone → PC via **Photos** | Paste 10 photos or send 20 originals, up to 64 MB each. Use **Files** for larger photos. |
+| Phone → PC via **Files** | 10 files, up to 1 GB **each**. |
+| PC → Phone | 10 attachments, up to 1 GB **total**. |
 
-**How do I update?** Wait for transfers to finish and quit AirSend. Run the new installer, or back up the portable app and extract the new version to the same folder. Reopen AirSend, check the version in **Settings**, and refresh the page on your phone.
+**How do I update?** Wait for transfers to finish and quit AirSend. Run the new installer, or back up your portable app and extract the new version to the same folder. Reopen AirSend, check the version in **Settings**, and refresh the page on your phone.
 
-Use the globe icon to choose English or Simplified Chinese on each device. The [user guide](docs/usage.en.md) also covers locking a window, restoring recent text, and managing devices.
+Use the globe icon to switch between English and Simplified Chinese. See the [user guide](docs/usage.en.md) for more.
 
 ## Releases and development
 
-- **Development** — **Code → Download ZIP** contains only the source. [Contribute, build and test](CONTRIBUTING.md#contributing-to-airsend)
-- **Verification** — The app is unsigned. In PowerShell, run `Get-FileHash .\AirSend-Portable.zip` or `Get-FileHash .\AirSend-Setup.exe`. Compare it with the matching entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the file. Keep Windows security protections enabled.
-- **Roadmap** — v0.3 is in private beta. We plan to add PC-to-phone transfers in v0.5 and explore transfers between phones, Windows, and Mac in v1.0. [Beta checklist (Chinese)](docs/beta.md)
+For beta updates, use the original distribution channel. **Code → Download ZIP** contains only the source code. Mac support is planned.
 
-When reporting a problem, include the AirSend version, phone OS and browser, Windows app, steps, and what happened. Hide QR codes, pairing codes, addresses, and personal information in screenshots. [Security and privacy](docs/security.en.md)
+<details>
+<summary>Verify your download</summary>
+
+The app is unsigned. Open PowerShell in your download folder and run `Get-FileHash .\AirSend-Portable.zip` or `Get-FileHash .\AirSend-Setup.exe`. Compare the result with the matching entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the file. Keep Windows security protections enabled.
+
+</details>
+
+When reporting a problem, include the AirSend version, phone OS and browser, Windows app, steps, and what happened. Hide QR codes, pairing codes, addresses, and personal information in screenshots.
+
+[Changelog (Chinese)](CHANGELOG.md) · [Beta checklist (Chinese)](docs/beta.md) · [Security and privacy](docs/security.en.md) · [Contribute, build and test](CONTRIBUTING.md#contributing-to-airsend)
 
 AirSend is available under the [MIT license](LICENSE). Copyright © 2026 AirSend contributors. See [third-party notices](THIRD-PARTY.txt).
