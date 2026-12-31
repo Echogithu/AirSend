@@ -4,6 +4,11 @@
 <p align="center">Scan a QR code to connect over your local network. No phone app or account required.</p>
 <p align="center"><a href="#get-started">Get started</a> · <a href="docs/usage.en.md">User guide</a> · <a href="README.md">简体中文</a></p>
 
+<p align="center">
+  <a href="https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Setup.exe"><img src="docs/media/en/download.svg" alt="Download for Windows x64" width="246" height="44"></a><br>
+  <a href="https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Portable.zip">Portable ZIP</a> · <a href="https://github.com/Echogithu/AirSend/releases/tag/v0.5.0-beta.2">v0.5.0-beta.2</a> · x64
+</p>
+
 - **Phone → PC** — Dictate a message and paste it into a chat on Windows, or send original photos and files.
 - **PC → Phone** — Drop a file into the text box and send it with a note. Copy the text or download the file on your phone.
 
@@ -11,12 +16,10 @@
 
 ## Get started
 
-**v0.5 private beta · Windows x64** — [GitHub Releases](https://github.com/Echogithu/AirSend/releases)
+Choose one Windows x64 package. Your phone only needs a browser.
 
-Choose one Windows package. Your phone only needs a browser.
-
-- **Try it out** — Extract `AirSend-Portable.zip` and double-click `轻送 AirSend.exe`.
-- **Use it every day** — Run `AirSend-Setup.exe` to add a desktop shortcut or start AirSend when you sign in.
+- **[Installer](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Setup.exe)** (recommended) — Run the installer to add a desktop shortcut or start AirSend when you sign in.
+- **[Portable ZIP](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Portable.zip)** — Extract the ZIP and double-click `轻送 AirSend.exe`. No installation required.
 
 > The default connection is unencrypted. Use AirSend only on a trusted home network. Avoid public Wi-Fi and never send passwords, ID documents, or private files.
 
@@ -92,12 +95,12 @@ Use the globe icon to switch between English and Simplified Chinese. See the [us
 
 ## Releases and development
 
-For beta updates, use the original distribution channel. **Code → Download ZIP** contains only the source code. Mac support is planned.
+Get public beta updates from [GitHub Releases](https://github.com/Echogithu/AirSend/releases). **Code → Download ZIP** contains only the source code. Mac support is planned.
 
 <details>
 <summary>Verify your download</summary>
 
-The app is unsigned. Open PowerShell in your download folder and run `Get-FileHash .\AirSend-Portable.zip` or `Get-FileHash .\AirSend-Setup.exe`. Compare the result with the matching entry in `SHA256SUMS.txt` from the same release. If they differ, do not run the file. Keep Windows security protections enabled.
+The app is unsigned. Open PowerShell in your download folder and run `Get-FileHash .\AirSend-Portable.zip` or `Get-FileHash .\AirSend-Setup.exe`. Compare the result with the matching entry in [`SHA256SUMS.txt`](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/SHA256SUMS.txt) from the same release. If they differ, do not run the file. Keep Windows security protections enabled.
 
 </details>
 

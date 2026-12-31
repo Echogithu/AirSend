@@ -4,6 +4,11 @@
 <p align="center">手机扫码，局域网直传。免装手机 App，免注册。</p>
 <p align="center"><a href="#开始使用">开始使用</a> · <a href="docs/usage.md">使用指南</a> · <a href="README.en.md">English</a></p>
 
+<p align="center">
+  <a href="https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Setup.exe"><img src="docs/media/download.svg" alt="下载 Windows x64 安装版" width="222" height="44"></a><br>
+  <a href="https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Portable.zip">便携版 ZIP</a> · <a href="https://github.com/Echogithu/AirSend/releases/tag/v0.5.0-beta.2">v0.5.0-beta.2</a> · x64
+</p>
+
 - **手机 → 电脑**　用手机听写，直接贴进电脑的聊天框。也能传照片原图和文件。
 - **电脑 → 手机**　拖入文件，附上文字一起发。手机上可以复制文字、保存图片或下载文件。
 
@@ -11,12 +16,10 @@
 
 ## 开始使用
 
-**v0.5 内测 · Windows x64**　[GitHub Releases](https://github.com/Echogithu/AirSend/releases)
-
 电脑端选一个包即可。手机端用浏览器打开。
 
-- **临时试用**　解压 `AirSend-Portable.zip`，双击 `轻送 AirSend.exe`。
-- **经常使用**　运行 `AirSend-Setup.exe`，可创建桌面快捷方式、设置登录时启动。
+- **[安装版](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Setup.exe)（推荐）**　双击安装，可创建桌面快捷方式、设置登录时启动。
+- **[便携版](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Portable.zip)**　解压后双击 `轻送 AirSend.exe`，无需安装。
 
 > 默认连接未加密。只在可信的家庭网络使用，避开公共 Wi-Fi，不要传密码、证件或私密文件。
 
@@ -92,12 +95,12 @@
 
 ## 版本与开发
 
-内测版请从原渠道更新。**Code → Download ZIP** 下载的是源码。Mac 版仍在规划中。
+公开测试版请到 [GitHub Releases](https://github.com/Echogithu/AirSend/releases) 更新。**Code → Download ZIP** 下载的是源码。Mac 版仍在规划中。
 
 <details>
 <summary>核对下载文件</summary>
 
-程序尚未签名。在下载目录打开 PowerShell，运行 `Get-FileHash .\AirSend-Portable.zip` 或 `Get-FileHash .\AirSend-Setup.exe`，与同版 `SHA256SUMS.txt` 中对应的值核对。不一致请勿运行。请勿关闭系统防护。
+程序尚未签名。在下载目录打开 PowerShell，运行 `Get-FileHash .\AirSend-Portable.zip` 或 `Get-FileHash .\AirSend-Setup.exe`，与同版 [`SHA256SUMS.txt`](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/SHA256SUMS.txt) 中对应的值核对。不一致请勿运行。请勿关闭系统防护。
 
 </details>
 
