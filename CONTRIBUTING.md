@@ -2,7 +2,7 @@
 
 [English](#contributing-to-airsend) · [使用指南](docs/usage.md) · [本地开发](docs/development.md)
 
-轻送目前解决一个方向的问题：从手机浏览器向 Windows 输入文字、粘贴图文和传文件。欢迎先说说自己在哪一步卡住了。
+轻送支持手机向 Windows 听写和粘贴图文，也能双向传文字、照片和文件。欢迎先说说自己在哪一步卡住了。
 
 ## 报告问题
 
@@ -18,7 +18,7 @@
 
 ## Contributing to AirSend
 
-AirSend currently sends text, photos and files from a phone browser to Windows. Reports about confusing steps are welcome. Include the version, installation method, operating systems, browser, target app, steps, expected result and what happened. Use sample data. For security issues, [report privately](docs/security.en.md#report-a-security-issue).
+AirSend supports phone dictation into Windows and two-way sharing of text, photos and files. Reports about confusing steps are welcome. Include the version, installation method, operating systems, browser, target app, steps, expected result and what happened. Use sample data. For security issues, [report privately](docs/security.en.md#report-a-security-issue).
 
 Start a branch from `main`. Discuss changes to pairing, storage, permissions or device support before implementing them. Keep each PR focused. Include a regression test where possible, and describe what you tested and what remains unverified. Check both languages, themes, narrow screens and keyboard controls for UI changes.
 

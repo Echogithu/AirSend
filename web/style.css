@@ -137,8 +137,6 @@ button[aria-busy="true"]{cursor:progress}
 #help p.small{font-size:12px;margin-top:20px}
 button.round{width:44px;min-height:44px;padding:0;flex:none;color:var(--ink)}
 .round svg{stroke-width:1.9}
-#cancel.done .i-close,#cancel:not(.done) .i-check{display:none}
-#cancel.done{background:var(--ink);color:var(--surface)}
 #pair{text-align:center;max-width:420px;margin:4vh auto 0}
 #pair>.i-pc{width:56px;height:56px;stroke-width:1.25;margin:8px auto 16px}
 .network{font-size:15px;font-weight:500;margin-top:8px;text-wrap:balance}
@@ -238,7 +236,7 @@ button.round{width:44px;min-height:44px;padding:0;flex:none;color:var(--ink)}
   #strip button:not([aria-pressed=true]):hover{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--muted)}
   button:enabled:hover:where(:not(.plain,#strip button,#entry button,:is(#themeMenu,#languageMenu) button)){background:var(--hover);transform:translateY(-2px)}
   button.primary:enabled:hover{background:#0077ed;box-shadow:0 4px 20px rgb(0 113 227 / 40%)}
-  #cancel.done:enabled:hover,#lock[data-action="follow"]:enabled:hover,.notice:enabled:hover{background:var(--active)}
+  #lock[data-action="follow"]:enabled:hover,.notice:enabled:hover{background:var(--active)}
   .plain:enabled:hover{color:var(--subtle)}
   #revoke:enabled:hover{color:#ff3b30}
 }

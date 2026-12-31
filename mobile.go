@@ -35,6 +35,7 @@ func (m *mobileService) stop() {
 		b.target = nil
 		b.renew()
 	}
+	b.endOffer("removed")
 	b.generation++
 	for key := range b.temporary {
 		delete(b.devices, key)

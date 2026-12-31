@@ -20,7 +20,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-const version = "0.3.0-beta.7"
+const version = "0.5.0-beta.2"
 
 type preferences struct {
 	OpenAtLogin    bool
@@ -152,6 +152,9 @@ func (b *bridge) manageDevice(id, name string, remove bool) error {
 			}
 			if b.receiving != nil && b.receiving.owner == k {
 				b.receiving.stop()
+			}
+			if b.outgoing != nil && b.outgoing.key == k {
+				b.endOffer("removed")
 			}
 			delete(b.lastSeen, k)
 			b.renew()

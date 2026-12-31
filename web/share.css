@@ -1,0 +1,58 @@
+/* Paired desktop – one draft for text and attachments. */
+#outbox{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+#outbox h2{flex:none}
+#recipient{max-width:60%;min-width:0}
+#recipient span,.outFile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recipientList button{width:100%;justify-content:space-between;margin-top:12px;border-radius:12px;overflow-wrap:anywhere;white-space:normal}
+#recipientList .status{flex:none}
+#composer{position:relative;background:var(--control);border-radius:12px;margin-top:20px;padding:0 14px 12px}
+#composer:focus-within{box-shadow:0 0 0 2px var(--blue)}
+#outText{padding:14px 2px;outline:none;resize:none;min-height:88px;max-height:320px}
+#outFiles{display:grid;max-height:178px;overflow:auto;gap:6px;grid-template-columns:minmax(0,1fr)}
+.outFile{padding:4px 4px 4px 12px;gap:8px;font-size:14px;border-radius:12px;background:var(--surface)}
+.outFile small{margin-left:auto;color:var(--muted);white-space:nowrap}
+.outFile .round{background:transparent}
+.outThumb{border-radius:8px;min-height:40px;flex:none;padding:0;overflow:hidden}
+.outThumb img{width:44px;height:40px;object-fit:cover}
+#outPreview img{width:100%;max-height:60dvh;object-fit:contain}
+#outPreview form{text-align:right;margin-bottom:12px}
+#composer>.row{margin-top:12px}
+#sendPhone{min-width:96px}
+#addFiles{color:var(--muted)}
+#dropHint{position:absolute;inset:0;pointer-events:none;background:var(--surface);outline:2px dashed var(--blue);color:var(--blue);border-radius:12px;display:grid;place-items:center}
+#outNote:not(:empty){margin-top:12px}
+#outPending{min-height:212px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+#myDevices #deviceList{margin-block:8px;max-height:164px}
+#myDevices #deviceList button{padding-block:10px}
+#myDevices #deviceList strong{font-size:15px}
+#desk:has(#myDevices:not([hidden])) #inbox{background:var(--control);color:var(--ink)}
+#desk:has(#myDevices:not([hidden])) main{padding-top:clamp(24px,10vh,112px)}
+#desk:has(#myDevices:not([hidden])) #request:not([hidden])~.receive{display:none}
+@media(max-width:420px){#outbox h2{font-size:19px}#recipient{max-width:55%}#sendPhone{min-width:72px;padding-inline:15px}}
+/* Incoming content never replaces the editor or opens a dialog automatically. */
+#inboxBtn{position:relative;width:44px;min-width:44px}
+#inboxBtn.unread::after{content:"";position:absolute;top:7px;right:7px;border-radius:50%;background:var(--blue);width:9px;height:9px;border:2px solid var(--surface)}
+#outNotice{justify-content:space-between;white-space:normal;width:100%;padding:14px 20px;margin-bottom:16px;font-size:15px;background:var(--surface);box-shadow:0 4px 12px #0000000a;border-radius:18px}
+#outNotice svg{color:var(--blue)}
+#work:has(#draft:focus) #outNotice{display:none}
+#phoneInbox{margin:auto auto max(12px,env(safe-area-inset-bottom));max-height:85dvh;padding:24px}
+#phoneInbox .small{margin-top:0}
+#phoneInbox h2{font-size:21px}
+#inboxText{background:var(--control);margin:16px 0 8px;padding:14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;max-height:30dvh;overflow:auto}
+#copyFromPC{width:100%;margin:4px 0 8px}
+#phoneInbox #manualCopy{margin-bottom:8px}
+#inboxFiles{margin-top:12px}
+#phoneInbox #saveHint{line-height:1.55;margin:6px 0 12px;font-size:14px}
+#phoneInbox .inFile img{-webkit-touch-callout:default}
+#phoneInbox .inFile img+small{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px}
+#phoneInbox .inFile.received{grid-template-columns:minmax(0,1fr)}
+#phoneInbox .inFile.received a{display:none}
+.inFile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding-block:10px;font-size:14px;overflow-wrap:anywhere;border-top:1px solid var(--line)}
+.inFile img{grid-column:1/-1;max-width:100%;max-height:220px;object-fit:contain;margin:auto;border-radius:12px}
+#phoneInbox a{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);background:var(--control);border-radius:999px;min-height:44px;font-size:14px;padding-inline:14px}
+#phoneInbox #getAll{background:var(--blue);color:white;font-size:17px;margin:8px 0}
+#phoneInbox #getNote:not(:empty){margin-top:12px}
+#phoneInbox #declineOffer{color:var(--muted)}
+#getProgress{margin-top:8px}
+@media(max-width:430px){#phone:has(#historyBtn:not([hidden])) .brand{font-size:0;gap:0}}
+@media(max-width:375px){#phone:has(#historyBtn:not([hidden])) #state{font-size:0;gap:0;padding-inline:4px}#phoneInbox{padding:16px}}

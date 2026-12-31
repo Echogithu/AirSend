@@ -68,7 +68,7 @@ with socket.socket() as blocked:
             d.set_default_timeout(6200)
             def verify_qr(address):
                 expect(d.locator('#address')).to_have_text(address)
-                expect(d.locator('.intro h1')).to_have_text('从手机发到电脑')
+                expect(d.locator('.intro h1')).to_have_text('手机和电脑互传')
                 expect(d.locator('.connect .network')).to_be_in_viewport()
                 expect(d.locator('.connect .network')).to_contain_text('同一个网络')
                 d.wait_for_selector('#qr[src]')

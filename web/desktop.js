@@ -27,6 +27,8 @@ function deskHome(s){
   const pairingView=(!paired&&!viewingDevices)||adding||!s.valid
   const active=document.activeElement
   show('myDevices',!pairingView)
+  document.querySelector('.intro').hidden=!pairingView&&!s.pending&&!s.transfer
+  renderOutbox(s)
   show('connect',pairingView)
   show('backDevices',s.count>0&&s.valid)
   if(active===$('addDevice')&&pairingView)$('backDevices').focus()
@@ -37,8 +39,8 @@ function deskHome(s){
   show('incoming',!!s.transfer)
   show('recent',paired&&!s.pending&&!s.transfer)
   const title=document.querySelector('.intro h1'),subtitle=document.querySelector('.intro p')
-  bindUI(title,!s.valid?'暂未接收':s.pending?'确认新设备':s.transfer?'正在接收文件':!pairingView?'设备与收件':'从手机发到电脑')
-  bindUI(subtitle,!s.valid?'恢复连接后，轻送会自动重试。':s.pending?'请核对手机上的数字，只允许自己发起的连接。':s.transfer?'传输时请保持手机页面打开。':!pairingView?'在手机打开轻送，就能粘贴文字、图片或传文件。':'用手机打字、听写，也能传照片和文件。')
+  bindUI(title,!s.valid?'暂未接收':s.pending?'确认新设备':s.transfer?'正在接收文件':!pairingView?'设备与收件':'手机和电脑互传')
+  bindUI(subtitle,!s.valid?'恢复连接后，轻送会自动重试。':s.pending?'请核对手机上的数字，只允许自己发起的连接。':s.transfer?'传输时请保持手机页面打开。':!pairingView?'在手机打开轻送，就能粘贴文字、图片或传文件。':'手机扫码就能互传文字、照片和文件。')
   if(s.pending){
     if($('pin').dataset.request!==s.requestID){
       $('pin').dataset.request=s.requestID
@@ -198,6 +200,7 @@ async function openInbox(name=''){
 }
 let lastInbox=''
 function setupDesk(){
+  setupOutbox()
   $('inbox').onclick=()=>openInbox()
   $('diagnose').onclick=$('offlineHelp').onclick=()=>support('diagnose')
   $('update').onclick=()=>support('update')
@@ -266,7 +269,7 @@ async function desktop(s){
   label('name',s.name||'Windows')
   show('entry',s.valid&&!!s.alias)
   show('request',s.valid&&!!s.pending)
-  $('inbox').classList.toggle('primary',s.valid&&!s.pending)
+  $('inbox').classList.toggle('primary',pairingView&&s.valid&&!s.pending)
   const useName=fixed&&!!s.alias
   $('fixed').setAttribute('aria-pressed',String(useName))
   $('direct').setAttribute('aria-pressed',String(!useName))

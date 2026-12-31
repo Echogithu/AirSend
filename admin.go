@@ -22,7 +22,7 @@ func (b *bridge) adminStatus(valid bool, now time.Time) object {
 		"name": b.displayName(), "target": b.target, "notice": b.notice,
 		"url": b.phoneURL, "alias": b.alias, "fingerprint": b.fingerprint,
 		"code": b.code, "pending": b.pin, "pendingName": b.pendingName,
-		"devices": devices, "count": len(devices),
+		"offer": b.offerStatus("", now), "devices": devices, "count": len(devices),
 		"inbox": b.inbox(), "recent": b.recent, "last": "",
 	}
 	if b.receiving != nil {
@@ -98,6 +98,7 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 			fail(w, 500, "撤销未保存，请退出程序")
 			return
 		}
+		b.endOffer("removed")
 		clear(b.temporary)
 		b.pending = ""
 		b.pin = ""
@@ -153,6 +154,12 @@ func (b *bridge) handleAdmin(w http.ResponseWriter, cmd string, input commandInp
 			fail(w, 500, "请打开 Windows 设置中的启动应用")
 			return
 		}
+	case "withdraw":
+		if b.outgoing == nil || b.outgoing.ID != input.ID {
+			fail(w, 409, "分享已结束")
+			return
+		}
+		b.endOffer("withdrawn")
 	case "stopFile":
 		if b.receiving == nil || b.receiving.ID != input.ID {
 			fail(w, 409, "文件已结束，请查看收件夹")

@@ -211,7 +211,7 @@ def check_image(m,page):
             assert page.inner_text('#compose').replace('\r','')==draft
             expect(m.locator('#draft')).to_have_value('')
             m.click('#undo')
-        m.click('#cancel')
+        expect(m.locator('#readyFile')).to_be_hidden()
         expect(m.locator('#draft')).to_have_value(draft)
         if i==0:
             m.click('#lock')
@@ -333,8 +333,8 @@ def check_batch_paste(m,page):
         expect(page.locator('section img').nth(before+i)).to_have_js_property('naturalWidth',wanted)
     assert not page.evaluate('enters')
     expect(m.locator('#draft')).to_have_value('')
-    expect(m.locator('#cancel')).to_have_accessible_name('完成')
-    m.click('#cancel')
+    expect(m.locator('#readyFile')).to_be_hidden()
+    expect(m.locator('#strip button')).to_have_count(0)
     # 两次追加十张，每张约 7 MiB，覆盖旧的 64 MiB 批次上限。
     rng=np.random.default_rng(91)
     blobs=[cv2.imencode('.png',rng.integers(0,256,(1536,1536+i,3),dtype=np.uint8))[1].tobytes() for i in range(10)]
@@ -353,8 +353,8 @@ def check_batch_paste(m,page):
     for i in range(10):
         expect(page.locator('section img').nth(before+2+i)).to_have_js_property('naturalWidth',1536+i)
     print('PASS 10 real images in order + caption, %d PNG bytes, no Enter'%total)
-    expect(m.locator('#cancel')).to_have_accessible_name('完成')
-    m.click('#cancel')
+    expect(m.locator('#readyFile')).to_be_hidden()
+    expect(m.locator('#strip button')).to_have_count(0)
     m.fill('#draft',draft)
     m.click('#lock')
     expect(m.locator('#lock')).to_have_accessible_name('锁定窗口')

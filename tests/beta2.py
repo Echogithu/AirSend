@@ -119,7 +119,8 @@ def check(browser, engine):
     assert len(images)==1 and bytes(images[0])==png
     headers=m.evaluate('window.photoHeaders')
     assert headers['X-Photo-Name']=='clipboard.png' and int(headers['X-Preview-Bytes'])==len(png)
-    m.tap('#cancel')
+    expect(m.locator('#readyFile')).to_be_hidden()
+    expect(m.locator('#textActions')).to_be_visible()
     for width in (390,320):
         m.set_viewport_size({'width':width,'height':844})
         capture(m,'clipboard-'+engine+'-'+str(width),['#host','#current'])

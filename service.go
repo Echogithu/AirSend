@@ -21,7 +21,7 @@ import (
 	"github.com/lxn/win"
 )
 
-//go:embed LICENSE web/desk.html web/phone.html web/app.js web/desktop.js web/attachments.js web/theme.js web/i18n.js web/en.js web/clipboard.js web/style.css web/manifest.webmanifest web/icon.png
+//go:embed LICENSE web/desk.html web/phone.html web/outbox.js web/inbox.js web/share.css web/app.js web/desktop.js web/attachments.js web/theme.js web/i18n.js web/en.js web/clipboard.js web/style.css web/manifest.webmanifest web/icon.png
 var pages embed.FS
 
 type object map[string]any
@@ -33,6 +33,9 @@ type commandInput struct {
 }
 
 type bridge struct {
+	outgoing, result               *offer
+	preparing                      bool
+	resultUntil                    time.Time
 	customLaunch                   bool
 	networkName                    string
 	scope                          string
@@ -166,6 +169,15 @@ func (b *bridge) handler(admin bool) http.Handler {
 			http.Error(w, "Forbidden", 403)
 			return
 		}
+		cookie, _ := r.Cookie(auth.Name)
+		key := ""
+		if cookie != nil {
+			key = b.deviceKey(cookie.Value) + suffix
+		}
+		if !admin && r.Method == "GET" && strings.HasPrefix(r.URL.Path, "/api/download/") {
+			b.download(w, r, key, generation)
+			return
+		}
 		if r.Method == "GET" || r.Method == "HEAD" {
 			name := r.URL.Path
 			switch name {
@@ -187,7 +199,7 @@ func (b *bridge) handler(admin bool) http.Handler {
 				w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 				fmt.Fprintf(w, "const limits=Object.freeze({text:%d,image:%d,file:%d,paste:%d,originals:%d,files:%d,pixels:%d})", textLimit, imageLimit, fileLimit, pasteCount, originalCount, fileCount, pixelLimit)
 				return
-			case "/i18n.js", "/en.js", "/clipboard.js", "/desktop.js", "/attachments.js", "/app.js", "/theme.js", "/style.css", "/icon.png", "/manifest.webmanifest":
+			case "/outbox.js", "/inbox.js", "/share.css", "/i18n.js", "/en.js", "/clipboard.js", "/desktop.js", "/attachments.js", "/app.js", "/theme.js", "/style.css", "/icon.png", "/manifest.webmanifest":
 			default:
 				http.NotFound(w, r)
 				return
@@ -206,10 +218,9 @@ func (b *bridge) handler(admin bool) http.Handler {
 			return
 		}
 		cmd := strings.TrimPrefix(r.URL.Path, "/api/")
-		cookie, _ := r.Cookie(auth.Name)
-		key := ""
-		if cookie != nil {
-			key = b.deviceKey(cookie.Value) + suffix
+		if admin && cmd == "offer" {
+			b.createOffer(w, r)
+			return
 		}
 		if (cmd == "file" || cmd == "image" || cmd == "copyImage") && !admin {
 			b.receive(w, r, key, cmd)
@@ -315,9 +326,18 @@ func (b *bridge) handler(admin bool) http.Handler {
 			return
 		}
 		if cmd == "status" {
+			o := b.offerStatus(key, now)
 			b.lastSeen[key] = now
+			if o != nil && o == b.outgoing && o.State == "sending" && input.ID == o.ID {
+				o.State = "waiting"
+			}
 			f := foreground()
-			reply(w, 200, object{"name": b.displayName(), "paused": b.paused, "app": f.Name, "window": f.stamp(), "target": b.target, "lock": b.lockID, "away": b.target != nil && *b.target != f})
+			reply(w, 200, object{"offer": o, "name": b.displayName(), "paused": b.paused, "app": f.Name, "window": f.stamp(), "target": b.target, "lock": b.lockID, "away": b.target != nil && *b.target != f})
+			return
+		}
+		switch cmd {
+		case "openOffer", "declineOffer", "copiedOffer", "finishOffer":
+			b.respondOffer(w, key, cmd, input.ID, now)
 			return
 		}
 		if b.paused {

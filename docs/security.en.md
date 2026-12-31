@@ -13,6 +13,8 @@
 
 ## What stays on your devices
 
+Outgoing text stays in memory. Attachments use exclusive temporary files in the data directory, deleted by Windows on close. Only the selected paired browser can open the batch. Pending shares expire after ten minutes. Active downloads may finish. Completion, withdrawal, decline, revocation or a detected network change ends sharing. Copies already obtained cannot be recalled. Pausing incoming transfers does not cancel outgoing shares.
+
 | Location | Data and controls |
 | --- | --- |
 | Phone browser | Pairing cookie, preferences, onboarding state, draft and up to five recent sent texts in the tab. Use **Recent text → Clear history**. Revoke the device on the PC before clearing site data. |

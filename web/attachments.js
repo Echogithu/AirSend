@@ -128,19 +128,19 @@ function movable(item){
   let x=0,y=0,timer,dragging=false,moved=false
   const index=()=>Array.from($('strip').children).indexOf(item)
   item.ondragstart=e=>{
-    if(busy||preparing||pasted){e.preventDefault();return}
+    if(busy||preparing){e.preventDefault();return}
     choose(index())
     e.dataTransfer.setData('text/plain',String(selected))
     e.dataTransfer.effectAllowed='move'
   }
   item.ondragover=e=>e.preventDefault()
-  item.ondrop=e=>{e.preventDefault();if(!pasted&&!preparing)move(index()-selected)}
+  item.ondrop=e=>{e.preventDefault();if(!preparing)move(index()-selected)}
   item.onpointerdown=e=>{
     moved=false
-    if(e.pointerType!=='touch'||busy||preparing||pasted)return
+    if(e.pointerType!=='touch'||busy||preparing)return
     x=e.clientX;y=e.clientY
     timer=setTimeout(()=>{
-      if(busy||preparing||pasted||!item.isConnected)return
+      if(busy||preparing||!item.isConnected)return
       dragging=true;choose(index());item.classList.add('held')
     },320)
   }
@@ -173,7 +173,7 @@ function choose(index){
 }
 function move(by){
   const next=selected+by
-  if(!by||busy||preparing||pasted||next<0||next>=photos.length)return
+  if(!by||busy||preparing||next<0||next>=photos.length)return
   const item=photos.splice(selected,1)[0]
   photos.splice(next,0,item)
   const strip=$('strip'),child=strip.children[selected]
@@ -183,12 +183,9 @@ function move(by){
   child.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function attachmentActions(){
-  const batch=photos.length>1&&!pasted
+  const batch=photos.length>1
   show('cancel',!batch)
-  $('cancel').classList.toggle('done',pasted)
-  buttonLabel($('cancel'),pasted?'完成':'移除')
   show('clearPhotos',batch)
-  show('order',!pasted)
 }
 // 追加、移除照片时复用已有缩略图，原图只在粘贴或传输时使用。
 const thumbnails=new WeakMap()
@@ -277,7 +274,7 @@ function selectFiles(incoming,fromFiles=false){
   if(busy)return
   let files=Array.from(incoming)
   if(fromFiles)for(const f of files)if(f.size>bytesLimit)f.fromFiles=true
-  if(files.length&&photos.length&&!pasted)files=photos.concat(files)
+  if(files.length&&photos.length)files=photos.concat(files)
   const images=files.every(picture)
   if(files.length>(images?limits.originals:limits.files)){note(images?'一次最多 20 张，请分批选择':'一次最多 10 个文件，请分批选择',true);return}
   if(files.some(f=>!f.size)){note('无法发送空文件，请重新选择',true);return}
@@ -287,11 +284,10 @@ function selectFiles(incoming,fromFiles=false){
   retryFile=null
   photos=files
   selected=0
-  pasted=false
   note('')
   renderPhotos()
 }
 function finishPhotos(){
-  photos=[];selected=0;pasted=false;retryFile=null
+  photos=[];selected=0;retryFile=null
   renderPhotos()
 }

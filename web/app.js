@@ -59,7 +59,7 @@ const requestId=()=>Array.from(crypto.getRandomValues(new Uint32Array(4))).join(
 let busy=false, online=false, polling=false, generation=0, qrCode='', lock='',  lastText=''
 let unconfirmed=false, previousLock='', modeChanged=false
 let fixed=false
-let windowStamp='', previewReady=false, pasted=false
+let windowStamp='', previewReady=false
 function remember(key,value){try{sessionStorage.setItem(key,value)}catch{}}
 function uncertain(value){
   unconfirmed=value
@@ -98,7 +98,7 @@ function controls(){
 
   if(!windowStamp)$('send').disabled=true
   const withText=!!draft.value.trim()
-  const pastePhotos=previewReady&&!pasted&&photos.length<=limits.paste
+  const pastePhotos=previewReady&&photos.length<=limits.paste
   const saveOnly=photos.length>0&&(!previewReady||photos.length>limits.paste)&&!preparing&&!withText
   const documents=photos.length>0&&!photos.every(picture)
   show('fileTarget',documents&&!withText)
@@ -118,7 +118,7 @@ function controls(){
   show('copyImage',singlePhoto)
   $('copyImage').disabled=busy||!online||unconfirmed||!singlePhoto
   show('pasteBoth',withText)
-  label('send',photos.length&&!pasted?'只贴文字':'直接粘贴')
+  label('send',photos.length?'只贴文字':'直接粘贴')
   label('pasteImage',withText?'只贴图片':'粘贴图片')
   $('pasteImage').classList.toggle('primary',!withText)
   $('pasteBoth').disabled=$('pasteImage').disabled=busy||!online||unconfirmed||modeChanged||!pastePhotos||!windowStamp
@@ -154,6 +154,7 @@ function dismissGuide(){
   try{localStorage.setItem('firstSendDone','1')}catch{}
 }
 function pairing(pin=''){
+  resetInbox()
   show('reconnect',false)
   show('pausedHint',false)
   show('lanWarning',location.protocol==='http:')
@@ -172,7 +173,7 @@ async function refresh(){
   const g=generation
   polling=true
   try{
-    const s=await call('status')
+    const s=await call('status',desk?{}:{id:inboxID})
     if(g!==generation)return
     if(desk){await desktop(s);return}
     show('reconnect',false)
@@ -181,6 +182,7 @@ async function refresh(){
     show('pair',false);show('work',true)
     show('firstSend',!guided&&!s.paused)
     show('pausedHint',!!s.paused)
+    renderInbox(s.offer)
     online=!s.paused
     state(s.paused?'接收已暂停':'已连接',online)
     label('host',s.name||'')
@@ -200,6 +202,7 @@ async function refresh(){
     if(e.status===401&&!desk){if($('historyPanel').open)$('historyPanel').close();pairing();return}
     online=false;state('正在重连…');controls()
     if(!desk){
+      inboxDisconnected()
       show('pausedHint',false);show('reconnect',true)
       label('networkHint',navigator.onLine?'请确认电脑上的轻送已打开，两台设备连在同一网络。':'手机已离线，请连回电脑所在的 Wi-Fi。')
     }
@@ -251,10 +254,7 @@ async function act(action,data={},file=null){
       if(draft.value===data.text){draft.value='';save()}
     }
     if(transfer)dismissGuide()
-    if(action==='image'||action==='copyImage'){
-      pasted=true
-      attachmentActions()
-    }else if(file)finishPhotos()
+    if(file&&!s.copyFailed)finishPhotos()
     if(s.copyFailed)note(s.msg,true)
     else if(action!=='pair')note(action==='copy'?'已复制到电脑，按 Ctrl + V 粘贴':action==='send'?'已请求粘贴，请查看电脑':s.msg||'',false,action)
   }catch(e){
@@ -307,6 +307,7 @@ if(desk){
   }
   refresh()
 }else{
+  setupInbox()
   try{guided=localStorage.getItem('firstSendDone')==='1'}catch{}
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches
   let bookmarked=false
@@ -388,7 +389,7 @@ if(desk){
   }
   setupClipboard()
   $('copyImage').onclick=()=>{
-    if(photos.length===1&&!draft.value.trim()&&previewReady&&!pasted)act('copyImage',{},photos[0])
+    if(photos.length===1&&!draft.value.trim()&&previewReady)act('copyImage',{},photos[0])
   }
   $('stopUpload').onclick=()=>activeUpload?.abort()
   $('viewer').onclose=()=>{URL.revokeObjectURL($('fullPhoto').src);$('fullPhoto').removeAttribute('src')}
@@ -409,7 +410,7 @@ if(desk){
     $(id).onclick=()=>{
       const text=id==='pasteBoth'?draft.value:''
       if(id==='pasteBoth'&&!text.trim())return
-      if(photos.length&&photos.length<=limits.paste&&previewReady&&!pasted)act('image',{window:windowStamp,lock,text},photos[0])
+      if(photos.length&&photos.length<=limits.paste&&previewReady)act('image',{window:windowStamp,lock,text},photos[0])
     }
   }
   $('clearPhotos').onclick=$('cancel').onclick=()=>{finishPhotos();note('')}

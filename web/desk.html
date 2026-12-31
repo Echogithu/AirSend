@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/en.js" defer></script><script src="/i18n.js" defer></script><script src="/theme.js"></script><script src="/limits.js" defer></script><script src="/desktop.js" defer></script><script src="/app.js" defer></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/en.js" defer></script><script src="/i18n.js" defer></script><script src="/theme.js"></script><script src="/limits.js" defer></script><script src="/desktop.js" defer></script><link rel="stylesheet" href="/share.css"><script src="/outbox.js" defer></script><script src="/app.js" defer></script></head>
 <body id="desk">
 <header><div class="bar">
 <div class="brand"><img width="26" height="26" alt="" src="/icon.png?voice-center">轻送<small>AirSend</small></div>
@@ -15,12 +15,27 @@
 </div></header>
 <main>
 <div class="intro">
-  <h1>从手机发到电脑</h1>
-  <p>用手机打字、听写，也能传照片和文件。</p>
+  <h1>手机和电脑互传</h1>
+  <p>手机扫码就能互传文字、照片和文件。</p>
 </div>
 <div class="grid">
   <section class="sheet devices" hidden id="myDevices">
-    <div class="row"><h2>我的设备</h2><button id="addDevice" class="compact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M8 8h8v8H8Z"/></svg>手机扫码连接</button></div>
+    <section id="outbox">
+    <div class="row"><h2>发到手机</h2><button id="recipient" class="compact" aria-haspopup="dialog"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    <div id="composer">
+      <textarea id="outText" rows="4" aria-label="发到手机的文字" placeholder="输入文字、粘贴截图或拖入文件"></textarea>
+      <div id="outFiles"></div>
+      <div class="row"><input id="pickFiles" type="file" multiple hidden><button class="plain" id="addFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10 11 20a6 6 0 0 1-8-8L14 2a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3L16 5"/></svg>添加附件</button>
+      <button class="primary" disabled id="sendPhone">发送</button></div>
+      <div id="dropHint" hidden>松开添加文件</div>
+    </div>
+    <div id="outPending" hidden>
+      <strong id="outState"></strong><progress id="outProgress" max="1" hidden aria-label="发送进度"></progress>
+      <button class="compact" id="withdraw">撤回</button>
+    </div>
+    <p id="outNote" class="small" role="status"></p>
+  </section>
+  <div class="row"><h3>我的设备</h3><button id="addDevice" class="compact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M8 8h8v8H8Z"/></svg>手机扫码连接</button></div>
     <div id="deviceList"></div>
     <p class="small" id="deviceHelp"></p>
   </section>
@@ -83,6 +98,8 @@
 <p class="note" role="status" id="msg"></p>
 <p id="last" role="status" aria-atomic="true"></p>
 </main>
+<dialog class="sheet" id="recipients" aria-labelledby="recipientTitle"><div class="row"><h2 id="recipientTitle">选择手机</h2><form method="dialog"><button class="round" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div><div id="recipientList"></div></dialog>
+<dialog class="sheet" id="outPreview" aria-label="照片预览"><form method="dialog"><button class="round" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><img alt="照片预览"></dialog>
 <dialog id="preferences" class="sheet" aria-labelledby="settingsTitle">
   <div class="row"><h2 id="settingsTitle">接收设置</h2><form method="dialog"><button class="round" aria-label="关闭接收设置" title="关闭"><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
   <form id="settingsForm">

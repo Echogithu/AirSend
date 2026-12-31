@@ -223,6 +223,9 @@ func start() error {
 				case <-ctx.Done():
 					return
 				case <-tick.C:
+					b.Lock()
+					b.checkOffer(time.Now())
+					b.Unlock()
 					refreshLAN()
 				}
 			}

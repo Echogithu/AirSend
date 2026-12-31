@@ -113,7 +113,8 @@ def check(browser, engine):
     name, size, original = copies[0]
     assert name==photo["name"] and size==len(photo["buffer"])
     assert bytes(original)==photo["buffer"]
-    expect(m.locator("#upload")).to_be_enabled()
+    expect(m.locator("#readyFile")).to_be_hidden()
+    expect(m.locator("#textActions")).to_be_visible()
     m.set_input_files("#photos", photo)
     m.tap("#copyImage")
     expect(m.locator("#msg.bad")).to_contain_text("未复制")

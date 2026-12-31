@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/en.js" defer></script><script src="/i18n.js" defer></script><script src="/theme.js"></script><script src="/limits.js" defer></script><script src="/clipboard.js" defer></script><script src="/attachments.js" defer></script><script src="/app.js" defer></script><link rel="manifest" href="/manifest.webmanifest?voice-center"></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f5f5f7"><title>轻送 · AirSend</title><link rel="icon" href="/icon.png?voice-center"><link rel="apple-touch-icon" href="/icon.png?voice-center"><link rel="stylesheet" href="/style.css"><script src="/en.js" defer></script><script src="/i18n.js" defer></script><script src="/theme.js"></script><script src="/limits.js" defer></script><script src="/clipboard.js" defer></script><script src="/attachments.js" defer></script><link rel="stylesheet" href="/share.css"><script src="/inbox.js" defer></script><script src="/app.js" defer></script><link rel="manifest" href="/manifest.webmanifest?voice-center"></head>
 <body id="phone">
 <header><div class="bar">
 <div class="brand"><img width="26" height="26" alt="" src="/icon.png?voice-center">轻送<small>AirSend</small></div>
@@ -11,6 +11,7 @@
   <button class="plain" id="theme" aria-label="外观" aria-controls="themeMenu" aria-expanded="false" aria-haspopup="menu"></button>
   <div id="themeMenu" role="menu" aria-label="外观" hidden></div>
 </div>
+<button id="inboxBtn" class="plain iconBtn" aria-label="手机收件箱" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13l3-9h14l3 9v6q0 1-2 1H4q-2 0-2-1zM2 13h6l2 3h4l2-3h6"/></svg></button>
 <button id="historyBtn" class="plain iconBtn" aria-label="最近发送的文字" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6M12 7v5l3 2"/></svg></button>
 <button id="info" class="plain" aria-label="使用帮助" aria-haspopup="dialog"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7.5v.1" stroke-width="2"/></svg></button>
 </div></header>
@@ -29,6 +30,7 @@
   <p id="lanWarning" class="small" hidden>连接未加密，请只在可信网络使用</p>
 </section>
 <div id="work" hidden>
+  <button id="outNotice" hidden aria-haspopup="dialog"><span>电脑发来了内容</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <aside class="row" id="firstSend" hidden>
     <div><strong>试试第一次粘贴</strong><p>点一下电脑输入框，再在这里打字或听写，点「直接粘贴」。</p></div>
     <button class="round" id="skipGuide" aria-label="跳过引导"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
@@ -57,7 +59,7 @@
         <span id="filename"></span>
         <button id="upload" class="plain"><svg class="i-save" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M3 15v3q0 3 3 3h12q3 0 3-3v-3"/></svg><span data-label>保存到电脑</span></button>
       </div>
-      <button class="round" id="cancel" aria-label="移除" title="移除"><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg><svg class="i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+      <button class="round" id="cancel" aria-label="移除" title="移除"><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
       <button class="plain" id="clearPhotos" hidden>清空</button>
     </div>
     <div id="queue" hidden></div>
@@ -119,8 +121,26 @@
   <h3>发照片或文件</h3>
   <p>点「发送原图」只保存照片。点「粘贴图片」直接贴到电脑输入框。</p>
   <p>点「照片」多选，或复制图片后长按输入框粘贴。一次可贴 10 张，保存原图最多 20 张，每张 64&nbsp;MB。文件最多 10 个，每个 1&nbsp;GB。</p>
+  <h3>接收电脑发来的内容</h3>
+  <p>电脑上写文字或拖入文件，点「发送」。在这里点收件箱，复制文字或下载文件。</p>
   <h3>下次怎么打开？</h3>
   <p>收藏本页或添加到主屏幕。需要重新扫码时，在电脑点「手机扫码连接」。</p>
   <p class="small">别往密码框、付款窗口或终端粘贴。连接未加密时，请勿发送敏感内容。</p>
+</dialog>
+<dialog id="phoneInbox" class="sheet" aria-labelledby="phoneInboxTitle">
+  <div class="row"><h2 id="phoneInboxTitle" tabindex="-1" autofocus>手机收件箱</h2><form method="dialog"><button class="round" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
+  <div id="inboxContents">
+    <p id="inboxText" dir="auto" tabindex="0"></p>
+    <div id="copyRow">
+      <button id="copyFromPC" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2"/></svg><span data-label>复制文字</span></button>
+      <p id="manualCopy" class="small" role="status" hidden>长按文字，选择「复制」</p>
+    </div>
+    <div id="inboxFiles"></div>
+    <p id="saveHint" class="small" hidden></p>
+    <a id="getAll" download hidden>打包下载</a>
+    <progress id="getProgress" max="1" hidden aria-label="下载进度"></progress>
+    <div class="row"><button class="plain danger" id="declineOffer">不接收</button><button class="compact" id="finishOffer">完成</button></div>
+  </div>
+  <p id="getNote" class="small" role="status"></p>
 </dialog>
 </body></html>
