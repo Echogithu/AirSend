@@ -28,6 +28,6 @@ AirSend has no telemetry. Dictation is handled by the phone keyboard. AirSend re
 
 ## Report a security issue
 
-Use **Security → Report a vulnerability** on [the project security page](https://github.com/Echogithu/AirSend/security) when available. Otherwise ask the person who shared the build for a private contact. If you only have access to public Issues, request a private contact without describing the problem.
+Sign in to GitHub to [report a vulnerability privately](https://github.com/Echogithu/AirSend/security/advisories/new). If the form is unavailable, ask for a private contact in a public issue without describing the problem.
 
 Privately include the version, affected operation, expected and observed behavior, impact and a minimal reproduction with dummy data. Never post QR codes, pairing codes, addresses, certificates, browser cookies, actual files, test directories or unredacted screenshots.

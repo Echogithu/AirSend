@@ -1,47 +1,48 @@
-# 轻送 AirSend · v0.5.0-beta.1
+## 轻送 AirSend · v0.5.0-beta.2
 
-**手机说话，电脑打字。** 用手机键盘听写，核对文字后点「直接粘贴」，就能把文字贴到 Windows 当前输入框。也可以粘贴图文、复制到电脑或保存文件。手机用浏览器，无需下载同名 App。
+**手机和 Windows 电脑互传文字、照片和文件。** 手机扫码就能用，无需安装 App 或注册账号。
 
-### 下载 Windows x64 版
+### 选一个 Windows x64 版本
 
-在本版本的 **Assets** 里选一个。第一次体验建议用便携版。
+- **[下载安装版](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Setup.exe)**　推荐日常使用，可创建桌面快捷方式、登录时启动。
+- **[下载便携版](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Portable.zip)**　免安装。解压后双击 `轻送 AirSend.exe`。
 
-| 文件 | 用法 |
-| --- | --- |
-| `AirSend-Portable.zip` | 解压后双击「轻送 AirSend.exe」 |
-| `AirSend-Setup.exe` | 安装到当前用户，可选桌面图标和登录启动 |
-| `SHA256SUMS.txt` | 校验下载的安装包或便携包，无需运行 |
+### 第一次使用
 
-请认准 [Echogithu/AirSend](https://github.com/Echogithu/AirSend)。Source code 是源码。程序尚未签名，在下载目录打开 PowerShell，按所选文件运行 `Get-FileHash .\AirSend-Portable.zip` 或 `Get-FileHash .\AirSend-Setup.exe`，与同一版本校验文件中对应文件名的 SHA-256 比较。不一致请勿运行。不要关闭系统防护。
+手机和电脑连同一个可信的家庭网络。打开电脑上的轻送，用手机相机或微信扫码。核对网络和两边的 4 位数字，确认是自己发起的请求，再点「允许配对」。
 
-### 这次有什么变化
+- **手机 → 电脑**　先点电脑的输入框，用手机键盘听写，确认应用名后点「直接粘贴」。也可以发送照片原图或文件。
+- **电脑 → 手机**　在「发到手机」里打字、粘贴截图或拖入文件，一起发送。保持手机页面打开，在 10 分钟内打开「手机收件箱」接收。
 
-- 电脑确认接收手机后，可将文字、截图和文件一起发到手机。支持拖入多个文件，单个或打包下载。升级后请刷新手机页面。
+### 本版改进
 
-### 已有功能
+- 手机收到文字后可以点「复制文字」。浏览器限制复制时，仍可长按复制。
+- 想存入相册，长按图片选择保存。用 Safari 下载的原文件请到「文件」App 的「下载」里找。
+- 手机复制或粘贴图片成功后，已发送的图片自动移除，未发送的文字保留。
 
-- 常见 JPEG 和 PNG 只传一次，复制和直接粘贴都减少了图片处理时间。
-- 选一张照片点「复制到电脑」，再到聊天框、文档或文件夹按 Ctrl + V。复制使用临时原件，请在 24 小时内粘贴。需要保存到收件夹时点「发送原图」。
-- 首页最多显示 3 条最近收件。点文件名定位，点「打开收件夹」查看全部。
+**请注意**　默认 HTTP 连接未加密，只在可信私网使用，不传敏感内容。程序尚未签名，请核对 [SHA-256 校验值](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/SHA256SUMS.txt)，不要关闭系统防护。升级前等传输结束，先从托盘退出轻送，更新后刷新手机页面。
 
-### 连接和升级
-
-- 无需修改 Windows 网络类型。手机和电脑连到同一个可信的家庭网络，在电脑打开轻送，用手机扫码，核对两端四位数字后在电脑批准。
-- 可以只连接这一次，最长 8 小时。退出程序或检测到换网后失效。在家也可选择记住设备 90 天，换网络需重新批准。
-- 升级前等传输结束，从托盘退出轻送。安装版运行新安装包，便携版替换原文件。重新打开，在「接收设置」核对版本，并刷新手机页面。
-
-默认 HTTP 未加密，限可信私网，不传敏感内容。支持手机浏览器与 Windows x64 互传。粘贴前确认目标应用和光标位置，核对电脑结果后再重试。反馈请注明版本、系统和复现步骤，遮挡地址、配对信息及个人内容。
+[使用指南](https://github.com/Echogithu/AirSend/blob/v0.5.0-beta.2/docs/usage.md) · [反馈问题](https://github.com/Echogithu/AirSend/issues/new/choose) · [私密报告安全问题](https://github.com/Echogithu/AirSend/security/advisories/new)
 
 ---
 
-### AirSend for Windows x64 · Beta 7
+## AirSend for Windows x64 · v0.5.0-beta.2
 
-Common JPEG and PNG photos travel once. **Copy to PC** uses a temporary file for folder pastes. Paste within 24 hours, or choose **Send original** to keep a copy in the inbox. The home screen lists up to three recent files.
+Share text, photos, and files between your phone and Windows PC over your local network. No phone app or account required.
 
-Dictate with your phone keyboard, review the text and tap **Paste on PC**. You can also paste pictures with a caption, copy to the Windows clipboard or save files. No phone app required. On your PC, type, paste screenshots or drop files and click Send. On your phone, open the inbox to copy text or download files.
+**[Download the installer](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Setup.exe)** for everyday use, or **[download the portable ZIP](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/AirSend-Portable.zip)** and extract it before running `轻送 AirSend.exe`.
 
-Under **Assets**, extract `AirSend-Portable.zip` and run `轻送 AirSend.exe`, or run `AirSend-Setup.exe` for optional shortcuts and startup. Source archives contain code only. Builds are unsigned. Verify the source and compare the PowerShell `Get-FileHash` result for your download against the matching entry in `SHA256SUMS.txt`. Do not run a mismatched download.
+Connect both devices to the same trusted home network. Open AirSend on Windows and scan the QR code with your phone. Verify the network name and matching four digits. Approve only requests you started.
 
-You can connect without changing the Windows network category. Connect both devices to a trusted home network, scan the QR code, compare the four digits and approve on the PC. Access lasts up to eight hours or you can remember the device for 90 days on that network. **HTTP is unencrypted. Avoid public Wi-Fi and sensitive content.**
+- **Phone → PC** — Click a text field on your PC, dictate with your phone keyboard, check the app name, then tap **Paste on PC**. You can also send original photos and files.
+- **PC → Phone** — Type, paste screenshots, or drop files into **Send to phone**. Keep the phone page open and check **Phone inbox** within 10 minutes.
 
-Before upgrading, finish transfers and quit from the tray. Run the new installer or replace the portable files. Check the version in **Settings** and reload the phone page. Check the destination before pasting and verify the result before retrying.
+### What’s new
+
+- Tap **Copy text** in the phone inbox. If your browser blocks copying, touch and hold the text.
+- Touch and hold a picture to save it to Photos. Find Safari downloads in **Files → Downloads**.
+- After a successful copy or paste, sent photos leave the editor and unsent text stays.
+
+**Use only on a trusted private network.** HTTP is unencrypted by default. Avoid sensitive content. Builds are unsigned. Check the [SHA-256 hashes](https://github.com/Echogithu/AirSend/releases/download/v0.5.0-beta.2/SHA256SUMS.txt) and keep system protections enabled. Before upgrading, finish transfers and quit AirSend from the tray. Reload the phone page after updating.
+
+[User guide](https://github.com/Echogithu/AirSend/blob/v0.5.0-beta.2/docs/usage.en.md) · [Report a problem](https://github.com/Echogithu/AirSend/issues/new/choose) · [Report a security issue privately](https://github.com/Echogithu/AirSend/security/advisories/new)

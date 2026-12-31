@@ -29,6 +29,6 @@
 
 ## 报告安全问题
 
-请勿公开上传配对信息、二维码、证书私钥、真实文件、测试目录或未脱敏的截图。若仓库已启用 GitHub 私密漏洞报告，请在 [Security](https://github.com/Echogithu/AirSend/security) 选择 **Report a vulnerability**。若该入口不可用，请先向提供试用包的人索取私密联系渠道，公开讨论中只说明需要安全联系。
+请勿公开上传配对信息、二维码、证书私钥、真实文件、测试目录或未脱敏的截图。请登录 GitHub [私密报告安全问题](https://github.com/Echogithu/AirSend/security/advisories/new)。如无法使用该入口，可在公开讨论中索取私密联系方式，请勿透露问题细节。
 
 私下反馈请注明版本、受影响的操作、预期与实际结果、影响范围，并用虚构数据描述最短复现步骤。请勿附带浏览器 Cookie 或原始配置文件。
